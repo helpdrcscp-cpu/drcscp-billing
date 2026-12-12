@@ -1,0 +1,3628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Rajib CSC Portal — Sales, Aadhaar Booking &amp; Voucher</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Base typography and smooth rendering */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Dedicated A5 Landscape Print Layout for Bills, Aadhaar Slips, and Vouchers */
+    @page {
+      size: A5 landscape;
+      margin: 8mm;
+    }
+
+    #print-sheet {
+      display: none;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+
+      #print-sheet,
+      #print-sheet * {
+        visibility: visible;
+      }
+
+      #print-sheet {
+        display: block !important;
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: #ffffff;
+        color: #0f172a;
+        padding: 4mm 6mm;
+        box-sizing: border-box;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- LOGIN SCREEN                                                          -->
+  <!-- ===================================================================== -->
+  <section id="login-screen" class="min-h-screen flex items-center justify-center px-4 py-8 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950">
+    <div class="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+      <!-- Portal Header Banner -->
+      <div class="bg-slate-900 text-white px-6 py-6 border-b border-slate-800">
+        <p class="text-xs font-extrabold uppercase tracking-widest text-amber-300">
+          wellcome DRCSCP🙏
+        </p>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">
+          Digital Rajib CSC Portal
+        </h1>
+        <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+          Since 2023 &bull; Prop: Rajib Maity &amp; Sukla Maity Purkait<br />
+          Mobile: 8420192714 / 9836192714
+        </p>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <!-- Mode Switcher Tabs -->
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+          <button
+            type="button"
+            id="tab-branch-login"
+            class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-xs transition cursor-pointer"
+          >
+            Branch Login
+          </button>
+          <button
+            type="button"
+            id="tab-admin-login"
+            class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+          >
+            Admin Login
+          </button>
+        </div>
+
+        <!-- BRANCH LOGIN FORM -->
+        <form id="branch-login-form" class="space-y-4" novalidate>
+          <div>
+            <label for="login-branch-select" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Select Branch
+            </label>
+            <select
+              id="login-branch-select"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+            >
+              <option value="Kanarmor" data-code="KA-012">Kanarmor (ID: KA-012)</option>
+              <option value="Rajarhat" data-code="Ra-023">Rajarhat (ID: Ra-023)</option>
+              <option value="Banganagar" data-code="Ba-03">Banganagar (ID: Ba-03)</option>
+            </select>
+            <div class="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-600">
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200">Kanarmor: KA-012</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200">Rajarhat: Ra-023</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200">Banganagar: Ba-03</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="branch-password-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                Branch Password
+              </label>
+              <button
+                type="button"
+                id="prefill-branch-pwd-btn"
+                class="text-[11px] font-bold text-blue-600 hover:text-blue-800 underline cursor-pointer"
+              >
+                Use 1234
+              </button>
+            </div>
+            <input
+              type="password"
+              id="branch-password-input"
+              value="1234"
+              placeholder="Enter branch password (1234)"
+              autocomplete="current-password"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+            />
+            <p class="text-[11px] text-slate-500 mt-1">
+              Permanent branch password: <span class="font-bold text-slate-700">1234</span>
+            </p>
+          </div>
+
+          <div id="branch-login-banner" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-semibold"></div>
+
+          <button
+            type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-blue-600/20 transition cursor-pointer"
+          >
+            Login to Branch
+          </button>
+        </form>
+
+        <!-- ADMIN LOGIN FORM -->
+        <form id="admin-login-form" class="hidden space-y-4" novalidate>
+          <div>
+            <label for="admin-id-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Admin ID
+            </label>
+            <input
+              type="text"
+              id="admin-id-input"
+              value="Rajib"
+              placeholder="Enter Admin ID (Rajib)"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+            />
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-slate-800">OTP Verification</p>
+                <p id="admin-otp-status" class="text-[11px] text-slate-500 mt-0.5">
+                  Click Send OTP to generate a 6-digit OTP code
+                </p>
+              </div>
+              <button
+                type="button"
+                id="send-admin-otp-btn"
+                class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition cursor-pointer"
+              >
+                Send OTP
+              </button>
+            </div>
+
+            <div id="admin-otp-display-box" class="hidden items-center justify-between rounded-lg bg-amber-50 border border-amber-300 px-3 py-2">
+              <span class="text-xs font-semibold text-amber-900">Generated OTP:</span>
+              <div class="flex items-center gap-2">
+                <span id="admin-generated-otp-code" class="text-sm font-extrabold tracking-widest text-amber-950 tabular-nums">------</span>
+                <button
+                  type="button"
+                  id="fill-admin-otp-btn"
+                  class="px-2 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-950 text-[11px] font-bold cursor-pointer"
+                >
+                  Fill
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="admin-otp-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                Enter 6-Digit OTP
+              </label>
+              <input
+                type="text"
+                id="admin-otp-input"
+                maxlength="6"
+                inputmode="numeric"
+                placeholder="6-digit OTP"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-bold tracking-widest text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="admin-password-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Admin Password
+            </label>
+            <input
+              type="password"
+              id="admin-password-input"
+              placeholder="Enter Admin Password (5320)"
+              autocomplete="current-password"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+            />
+          </div>
+
+          <div id="admin-login-banner" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-semibold"></div>
+
+          <button
+            type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-sm font-bold shadow-md transition cursor-pointer"
+          >
+            Login as Admin
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN PORTAL WORKSPACE                                                 -->
+  <!-- ===================================================================== -->
+  <div id="workspace-screen" class="hidden min-h-screen flex flex-col">
+    <!-- Top Navigation & Role Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
+                Digital Rajib CSC Portal
+              </h2>
+              <span id="header-role-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                Branch &bull; Kanarmor (KA-012)
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-500">
+              Since 2023 &bull; Prop: Rajib Maity &amp; Sukla Maity Purkait &bull; Mob: 8420192714 / 9836192714
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div id="live-clock" class="hidden sm:block text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl tabular-nums">
+            --:--:--
+          </div>
+          <button
+            type="button"
+            id="logout-btn"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-200 text-xs font-bold transition cursor-pointer"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Workspace Tabs -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          id="nav-tab-sales-book"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition cursor-pointer"
+        >
+          Sales Book
+        </button>
+        <button
+          type="button"
+          id="nav-tab-aadhaar-booking"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+        >
+          Aadhaar Card Booking
+        </button>
+        <button
+          type="button"
+          id="nav-tab-voucher-expense"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+        >
+          Voucher / Expense
+        </button>
+        <button
+          type="button"
+          id="nav-tab-live-report"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+        >
+          Live Branch Report
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: SALES BOOK                                                   -->
+    <!-- =================================================================== -->
+    <main id="sales-book-view" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- Top Context Banner -->
+      <section class="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <p id="sales-book-context-label" class="text-xs font-bold uppercase tracking-wider text-blue-600">
+            Sales Book &bull; Kanarmor (KA-012)
+          </p>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
+            Create &amp; Manage Sales Invoices
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Bills save automatically to local storage and print in A5 Landscape format.
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-blue-50 border border-blue-200 px-4 py-2.5 shrink-0">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Next Invoice No.</p>
+          <p id="next-invoice-number-display" class="text-lg font-extrabold text-blue-950 tabular-nums">INV/001</p>
+        </div>
+      </section>
+
+      <!-- Bill Entry + Live Summary -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Bill Entry Form (2 columns) -->
+        <form id="sales-bill-form" class="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5" novalidate>
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <h4 id="bill-form-heading" class="text-base font-bold text-slate-900">New Sales Bill</h4>
+            <div class="flex items-center gap-2">
+              <span id="form-invoice-pill" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 tabular-nums">
+                INV/001
+              </span>
+              <button
+                type="button"
+                id="cancel-edit-btn"
+                class="hidden px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+              >
+                Cancel Edit
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Branch selector (enabled for Admin, locked for Branch Staff) -->
+            <div>
+              <label for="bill-branch-select" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Branch
+              </label>
+              <select
+                id="bill-branch-select"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none disabled:bg-slate-100 disabled:text-slate-600"
+              >
+                <option value="Kanarmor">Kanarmor (KA-012)</option>
+                <option value="Rajarhat">Rajarhat (Ra-023)</option>
+                <option value="Banganagar">Banganagar (Ba-03)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="customer-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Customer Name
+              </label>
+              <input
+                type="text"
+                id="customer-name-input"
+                placeholder="Enter customer name"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="bill-type-select" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Bill Type
+              </label>
+              <select
+                id="bill-type-select"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              >
+                <option value="Cash">Cash</option>
+                <option value="Credit">Credit</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dynamic Item & Rate Rows -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                Items &amp; Rates
+              </label>
+              <button
+                type="button"
+                id="add-item-row-btn"
+                class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition cursor-pointer"
+              >
+                + Add Item
+              </button>
+            </div>
+
+            <div id="line-items-container" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Payment Mode & Split Amounts -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+            <div>
+              <label for="payment-mode-select" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Payment Mode
+              </label>
+              <select
+                id="payment-mode-select"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              >
+                <option value="UPI">UPI</option>
+                <option value="Cash">Cash</option>
+                <option value="UPI/Cash">UPI/Cash</option>
+              </select>
+            </div>
+
+            <div id="split-upi-wrapper" class="hidden">
+              <label for="split-upi-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                UPI Amount (&#8377;)
+              </label>
+              <input
+                type="number"
+                id="split-upi-input"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              />
+            </div>
+
+            <div id="split-cash-wrapper" class="hidden">
+              <label for="split-cash-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Cash Amount (&#8377;)
+              </label>
+              <input
+                type="number"
+                id="split-cash-input"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              />
+            </div>
+          </div>
+
+          <p id="split-payment-hint" class="hidden text-xs font-medium text-slate-500"></p>
+          <div id="bill-form-banner" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-semibold"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <button
+              type="button"
+              id="clear-bill-form-btn"
+              class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              Clear Form
+            </button>
+
+            <button
+              type="submit"
+              id="save-print-bill-btn"
+              class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/20 transition cursor-pointer"
+            >
+              Save &amp; Print A5
+            </button>
+          </div>
+        </form>
+
+        <!-- Bill Summary Card (1 column) -->
+        <aside class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <h4 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3">Invoice Summary</h4>
+
+            <div class="space-y-2.5 text-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500">Invoice No.</span>
+                <span id="summary-invoice-no" class="font-bold text-slate-900 tabular-nums">INV/001</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500">Branch</span>
+                <span id="summary-branch" class="font-bold text-slate-900">Kanarmor</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500">Bill Type</span>
+                <span id="summary-bill-type" class="font-bold text-slate-900">Cash</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500">Payment Mode</span>
+                <span id="summary-payment-mode" class="font-bold text-slate-900">UPI</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500">Items</span>
+                <span id="summary-items-count" class="font-bold text-slate-900 tabular-nums">1</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-900 text-white p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Grand Total</p>
+            <p id="live-grand-total" class="text-2xl sm:text-3xl font-extrabold tabular-nums mt-1">&#8377;0.00</p>
+            <p class="text-[11px] text-slate-300 mt-1">Print format: A5 Landscape</p>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Saved Bills Table -->
+      <section class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h4 id="saved-bills-title" class="text-base sm:text-lg font-bold text-slate-900">Saved Sales Bills</h4>
+            <p id="saved-bills-subtitle" class="text-xs text-slate-500 mt-0.5">0 bills saved</p>
+          </div>
+
+          <input
+            type="search"
+            id="bill-search-input"
+            placeholder="Search invoice, customer, branch, or item..."
+            class="w-full sm:w-72 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+          />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-2.5 pr-3">Invoice</th>
+                <th class="py-2.5 px-3">Date &amp; Time</th>
+                <th class="py-2.5 px-3">Branch</th>
+                <th class="py-2.5 px-3">Customer</th>
+                <th class="py-2.5 px-3">Items</th>
+                <th class="py-2.5 px-3">Bill Type</th>
+                <th class="py-2.5 px-3">Payment</th>
+                <th class="py-2.5 px-3 text-right">Total</th>
+                <th class="py-2.5 pl-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="saved-bills-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: AADHAAR CARD BOOKING                                         -->
+    <!-- =================================================================== -->
+    <main id="aadhaar-booking-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- Aadhaar Booking Banner -->
+      <section class="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <p id="aadhaar-context-label" class="text-xs font-bold uppercase tracking-wider text-blue-600">
+            Aadhaar Card Booking &bull; Kanarmor (KA-012)
+          </p>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
+            Customer Aadhaar Service Booking &amp; Token Slip
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Separate automatic token sequence (00, 01, 02...) per branch with A5 Landscape customer slip print.
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 shrink-0">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Next Token No.</p>
+          <p id="next-token-number-display" class="text-xl font-extrabold text-amber-950 tabular-nums">00</p>
+        </div>
+      </section>
+
+      <!-- Booking Form + Live Advance/Due Card -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <form id="aadhaar-booking-form" class="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5" novalidate>
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <h4 id="aadhaar-form-heading" class="text-base font-bold text-slate-900">New Aadhaar Card Booking</h4>
+            <div class="flex items-center gap-2">
+              <span id="form-token-pill" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-950 tabular-nums">
+                Token: 00
+              </span>
+              <button
+                type="button"
+                id="cancel-aadhaar-edit-btn"
+                class="hidden px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+              >
+                Cancel Edit
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Branch -->
+            <div>
+              <label for="aadhaar-branch-select" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Branch
+              </label>
+              <select
+                id="aadhaar-branch-select"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none disabled:bg-slate-100 disabled:text-slate-600"
+              >
+                <option value="Kanarmor">Kanarmor (KA-012)</option>
+                <option value="Rajarhat">Rajarhat (Ra-023)</option>
+                <option value="Banganagar">Banganagar (Ba-03)</option>
+              </select>
+            </div>
+
+            <!-- Customer Name -->
+            <div>
+              <label for="aadhaar-customer-name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Customer Name
+              </label>
+              <input
+                type="text"
+                id="aadhaar-customer-name"
+                placeholder="Enter customer name"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              />
+            </div>
+
+            <!-- Service Type -->
+            <div>
+              <label for="aadhaar-service-type" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Service Type
+              </label>
+              <select
+                id="aadhaar-service-type"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              >
+                <option value="Mobile Link">Mobile Link</option>
+                <option value="Demographic Update">Demographic Update</option>
+                <option value="Biometric Update">Biometric Update</option>
+                <option value="Address Update">Address Update</option>
+                <option value="New Enrolment">New Enrolment</option>
+              </select>
+            </div>
+
+            <!-- Mobile Number -->
+            <div>
+              <label for="aadhaar-mobile-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Mobile Number
+              </label>
+              <input
+                type="tel"
+                id="aadhaar-mobile-input"
+                maxlength="15"
+                placeholder="10-digit mobile number"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 tabular-nums focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              />
+            </div>
+
+            <!-- Alternative Number -->
+            <div>
+              <label for="aadhaar-alt-mobile-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Alternative Number
+              </label>
+              <input
+                type="tel"
+                id="aadhaar-alt-mobile-input"
+                maxlength="15"
+                placeholder="Alternative contact number"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 tabular-nums focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              />
+            </div>
+
+            <!-- Payment Mode -->
+            <div>
+              <label for="aadhaar-payment-mode" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Payment Mode
+              </label>
+              <select
+                id="aadhaar-payment-mode"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              >
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Cash/UPI">Cash/UPI</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Amounts Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+            <div>
+              <label for="aadhaar-total-amount" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Total Amount (&#8377;)
+              </label>
+              <input
+                type="number"
+                id="aadhaar-total-amount"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 tabular-nums focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="aadhaar-advance-amount" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Advance Amount (&#8377;)
+              </label>
+              <input
+                type="number"
+                id="aadhaar-advance-amount"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 tabular-nums focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="aadhaar-due-display" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Due / Remaining (&#8377;)
+              </label>
+              <input
+                type="text"
+                id="aadhaar-due-display"
+                readonly
+                value="&#8377;0.00"
+                class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm font-extrabold text-rose-700 tabular-nums outline-none"
+              />
+            </div>
+          </div>
+
+          <!-- Split Advance Inputs (shown when Cash/UPI is chosen) -->
+          <div id="aadhaar-split-box" class="hidden grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <div>
+              <label for="aadhaar-split-cash" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                Advance Cash Share (&#8377;)
+              </label>
+              <input
+                type="number"
+                id="aadhaar-split-cash"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-900 tabular-nums focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              />
+            </div>
+            <div>
+              <label for="aadhaar-split-upi" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                Advance UPI Share (&#8377;)
+              </label>
+              <input
+                type="number"
+                id="aadhaar-split-upi"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-900 tabular-nums focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              />
+            </div>
+            <p id="aadhaar-split-hint" class="sm:col-span-2 text-xs font-medium text-slate-500"></p>
+          </div>
+
+          <div id="aadhaar-form-banner" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-semibold"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <button
+              type="button"
+              id="clear-aadhaar-form-btn"
+              class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              Clear Form
+            </button>
+
+            <button
+              type="submit"
+              id="save-print-aadhaar-btn"
+              class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/20 transition cursor-pointer"
+            >
+              Save &amp; Print A5 Slip
+            </button>
+          </div>
+        </form>
+
+        <!-- Booking Summary Card (1 column) -->
+        <aside class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <h4 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3">Booking Slip Preview</h4>
+
+            <div class="space-y-2.5 text-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500">Token No.</span>
+                <span id="preview-token-no" class="font-extrabold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-md tabular-nums">00</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500">Branch</span>
+                <span id="preview-aadhaar-branch" class="font-bold text-slate-900">Kanarmor</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500">Service</span>
+                <span id="preview-aadhaar-service" class="font-bold text-slate-900">Mobile Link</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500">Payment Mode</span>
+                <span id="preview-aadhaar-payment" class="font-bold text-slate-900">Cash</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500">Total Amount</span>
+                <span id="preview-aadhaar-total" class="font-bold text-slate-900 tabular-nums">&#8377;0.00</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500">Advance Paid</span>
+                <span id="preview-aadhaar-advance" class="font-bold text-emerald-700 tabular-nums">&#8377;0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-900 text-white p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Due / Remaining Balance</p>
+            <p id="preview-aadhaar-due" class="text-2xl sm:text-3xl font-extrabold tabular-nums mt-1">&#8377;0.00</p>
+            <p class="text-[11px] text-slate-300 mt-1">Auto-prints on A5 Landscape</p>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Saved Aadhaar Bookings Table -->
+      <section class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h4 id="saved-aadhaar-title" class="text-base sm:text-lg font-bold text-slate-900">Saved Aadhaar Card Bookings</h4>
+            <p id="saved-aadhaar-subtitle" class="text-xs text-slate-500 mt-0.5">0 bookings saved</p>
+          </div>
+
+          <input
+            type="search"
+            id="aadhaar-search-input"
+            placeholder="Search token, customer, mobile, branch, or service..."
+            class="w-full sm:w-80 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+          />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-2.5 pr-3">Token</th>
+                <th class="py-2.5 px-3">Date &amp; Time</th>
+                <th class="py-2.5 px-3">Branch</th>
+                <th class="py-2.5 px-3">Customer &amp; Service</th>
+                <th class="py-2.5 px-3">Contacts</th>
+                <th class="py-2.5 px-3">Payment</th>
+                <th class="py-2.5 px-3 text-right">Total</th>
+                <th class="py-2.5 px-3 text-right">Advance</th>
+                <th class="py-2.5 px-3 text-right">Due</th>
+                <th class="py-2.5 pl-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="saved-aadhaar-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: VOUCHER / EXPENSE                                            -->
+    <!-- =================================================================== -->
+    <main id="voucher-expense-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- Voucher Banner -->
+      <section class="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <p id="voucher-context-label" class="text-xs font-bold uppercase tracking-wider text-blue-600">
+            Voucher / Expense &bull; Kanarmor (KA-012)
+          </p>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
+            Branch Expense &amp; Payment Vouchers
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Each branch has its own automatic Voucher No. sequence (Voch/01, Voch/02...) and prints automatically in A5 Landscape.
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 shrink-0">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Next Voucher No.</p>
+          <p id="next-voucher-number-display" class="text-lg font-extrabold text-rose-950 tabular-nums">Voch/01</p>
+        </div>
+      </section>
+
+      <!-- Voucher Form + Live Summary -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <form id="voucher-expense-form" class="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5" novalidate>
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <h4 id="voucher-form-heading" class="text-base font-bold text-slate-900">New Expense Voucher</h4>
+            <div class="flex items-center gap-2">
+              <span id="form-voucher-pill" class="text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-900 tabular-nums">
+                Voucher No: Voch/01
+              </span>
+              <button
+                type="button"
+                id="cancel-voucher-edit-btn"
+                class="hidden px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+              >
+                Cancel Edit
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Voucher No (Automatic / Read-only display) -->
+            <div>
+              <label for="voucher-no-display" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Voucher No
+              </label>
+              <input
+                type="text"
+                id="voucher-no-display"
+                readonly
+                value="Voch/01"
+                class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm font-extrabold text-slate-900 tabular-nums outline-none"
+              />
+            </div>
+
+            <!-- Branch -->
+            <div>
+              <label for="voucher-branch-select" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Branch
+              </label>
+              <select
+                id="voucher-branch-select"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none disabled:bg-slate-100 disabled:text-slate-600"
+              >
+                <option value="Kanarmor">Kanarmor (KA-012)</option>
+                <option value="Rajarhat">Rajarhat (Ra-023)</option>
+                <option value="Banganagar">Banganagar (Ba-03)</option>
+              </select>
+            </div>
+
+            <!-- Paid Amount -->
+            <div>
+              <label for="voucher-paid-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Paid Amount (&#8377;)
+              </label>
+              <input
+                type="number"
+                id="voucher-paid-input"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 tabular-nums focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              />
+            </div>
+          </div>
+
+          <!-- Remark -->
+          <div>
+            <label for="voucher-remark-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Remark / Expense Details
+            </label>
+            <input
+              type="text"
+              id="voucher-remark-input"
+              placeholder="Enter remark (e.g. Stationery, Electricity Bill, Travel, Tea & Snacks)"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+            />
+          </div>
+
+          <div id="voucher-form-banner" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-semibold"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <button
+              type="button"
+              id="clear-voucher-form-btn"
+              class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              Clear Form
+            </button>
+
+            <button
+              type="submit"
+              id="save-print-voucher-btn"
+              class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/20 transition cursor-pointer"
+            >
+              Save &amp; Print A5 Voucher
+            </button>
+          </div>
+        </form>
+
+        <!-- Voucher Summary Card (1 column) -->
+        <aside class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <h4 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3">Voucher Preview</h4>
+
+            <div class="space-y-2.5 text-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500">Voucher No.</span>
+                <span id="preview-voucher-no" class="font-extrabold text-rose-800 bg-rose-100 px-2.5 py-0.5 rounded-md tabular-nums">Voch/01</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-500">Branch</span>
+                <span id="preview-voucher-branch" class="font-bold text-slate-900">Kanarmor</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500 shrink-0">Remark</span>
+                <span id="preview-voucher-remark" class="font-semibold text-slate-800 text-right truncate">-</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-900 text-white p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-rose-300">Paid Expense</p>
+            <p id="preview-voucher-paid" class="text-2xl sm:text-3xl font-extrabold tabular-nums mt-1">&#8377;0.00</p>
+            <p class="text-[11px] text-slate-300 mt-1">Auto-prints on A5 Landscape</p>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Saved Vouchers Table -->
+      <section class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h4 id="saved-vouchers-title" class="text-base sm:text-lg font-bold text-slate-900">Saved Expense Vouchers</h4>
+            <p id="saved-vouchers-subtitle" class="text-xs text-slate-500 mt-0.5">0 vouchers saved</p>
+          </div>
+
+          <input
+            type="search"
+            id="voucher-search-input"
+            placeholder="Search voucher no, branch, or remark..."
+            class="w-full sm:w-72 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+          />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-2.5 pr-3">Voucher No</th>
+                <th class="py-2.5 px-3">Date &amp; Time</th>
+                <th class="py-2.5 px-3">Branch</th>
+                <th class="py-2.5 px-3">Remark</th>
+                <th class="py-2.5 px-3 text-right">Paid Amount</th>
+                <th class="py-2.5 pl-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="saved-vouchers-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: LIVE BRANCH REPORT (SALES + AADHAAR BOOKING + ADMIN VOUCHER) -->
+    <!-- =================================================================== -->
+    <main id="live-report-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- Branch Filter Bar -->
+      <section class="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Real-Time Live Report</span>
+          </div>
+          <h3 id="report-heading" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">
+            Live Branch Report &mdash; All Branches
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Updates automatically across tabs for Sales Book invoices, Aadhaar Card Bookings, and Admin Voucher Expenses.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="report-branch-filter" class="text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">
+            Branch:
+          </label>
+          <select
+            id="report-branch-filter"
+            class="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none disabled:opacity-75"
+          >
+            <option value="All Branches">All Branches</option>
+            <option value="Kanarmor">Kanarmor (KA-012)</option>
+            <option value="Rajarhat">Rajarhat (Ra-023)</option>
+            <option value="Banganagar">Banganagar (Ba-03)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Section A: Sales Book Live Report -->
+      <section class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5">
+        <div class="border-b border-slate-100 pb-3">
+          <h4 class="text-base sm:text-lg font-bold text-slate-900">Sales Book Live Report</h4>
+          <p class="text-xs text-slate-500 mt-0.5">Total Sales, UPI Sales, Cash Sales, and Credit Sales.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-xl bg-slate-900 text-white p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Total Sales</p>
+            <p id="kpi-total-sales" class="text-2xl font-extrabold tabular-nums mt-1">&#8377;0.00</p>
+            <p id="kpi-bill-count" class="text-xs text-slate-300 mt-1 tabular-nums">0 invoices</p>
+          </div>
+
+          <div class="rounded-xl bg-blue-50 border border-blue-200 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-blue-800">UPI Sales</p>
+            <p id="kpi-upi-sales" class="text-2xl font-extrabold text-blue-950 tabular-nums mt-1">&#8377;0.00</p>
+            <p class="text-xs text-blue-700 mt-1">UPI &amp; UPI split share</p>
+          </div>
+
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Cash Sales</p>
+            <p id="kpi-cash-sales" class="text-2xl font-extrabold text-emerald-950 tabular-nums mt-1">&#8377;0.00</p>
+            <p class="text-xs text-emerald-700 mt-1">Cash &amp; Cash split share</p>
+          </div>
+
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Credit Sales</p>
+            <p id="kpi-credit-sales" class="text-2xl font-extrabold text-amber-950 tabular-nums mt-1">&#8377;0.00</p>
+            <p class="text-xs text-amber-700 mt-1">Bill Type: Credit</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto pt-1">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-2.5 pr-3">Branch</th>
+                <th class="py-2.5 px-3">Branch ID</th>
+                <th class="py-2.5 px-3 text-right">Bills</th>
+                <th class="py-2.5 px-3 text-right">UPI Sales</th>
+                <th class="py-2.5 px-3 text-right">Cash Sales</th>
+                <th class="py-2.5 px-3 text-right">Credit Sales</th>
+                <th class="py-2.5 pl-3 text-right">Total Sales</th>
+              </tr>
+            </thead>
+            <tbody id="branch-breakdown-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section B: Aadhaar Card Booking Live Report -->
+      <section class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5">
+        <div class="border-b border-slate-100 pb-3">
+          <h4 class="text-base sm:text-lg font-bold text-slate-900">Aadhaar Card Booking Live Report</h4>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Bookings count, Total Amount, Advance Collected, Due/Remaining balance, and Cash/UPI advance split per branch.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-xl bg-slate-900 text-white p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Total Bookings</p>
+            <p id="kpi-aadhaar-count" class="text-2xl font-extrabold tabular-nums mt-1">0</p>
+            <p id="kpi-aadhaar-total-amt" class="text-xs text-slate-300 mt-1 tabular-nums">Total Fees: &#8377;0.00</p>
+          </div>
+
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Advance Collected</p>
+            <p id="kpi-aadhaar-advance" class="text-2xl font-extrabold text-emerald-950 tabular-nums mt-1">&#8377;0.00</p>
+            <p id="kpi-aadhaar-adv-split" class="text-xs text-emerald-700 mt-1 tabular-nums">Cash: &#8377;0.00 | UPI: &#8377;0.00</p>
+          </div>
+
+          <div class="rounded-xl bg-rose-50 border border-rose-200 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-rose-800">Due / Remaining</p>
+            <p id="kpi-aadhaar-due" class="text-2xl font-extrabold text-rose-950 tabular-nums mt-1">&#8377;0.00</p>
+            <p class="text-xs text-rose-700 mt-1">Total Amount &minus; Advance</p>
+          </div>
+
+          <div class="rounded-xl bg-blue-50 border border-blue-200 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-blue-800">Booking Value</p>
+            <p id="kpi-aadhaar-value" class="text-2xl font-extrabold text-blue-950 tabular-nums mt-1">&#8377;0.00</p>
+            <p class="text-xs text-blue-700 mt-1">Combined service fees</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto pt-1">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-2.5 pr-3">Branch</th>
+                <th class="py-2.5 px-3">Branch ID</th>
+                <th class="py-2.5 px-3 text-right">Bookings</th>
+                <th class="py-2.5 px-3 text-right">Total Amount</th>
+                <th class="py-2.5 px-3 text-right">Advance Collected</th>
+                <th class="py-2.5 px-3 text-right">Due / Remaining</th>
+                <th class="py-2.5 pl-3 text-right">Cash / UPI Adv.</th>
+              </tr>
+            </thead>
+            <tbody id="aadhaar-breakdown-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section C: Admin Live Voucher / Expense Report -->
+      <section id="admin-voucher-report-section" class="hidden rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h4 class="text-base sm:text-lg font-bold text-slate-900">Voucher / Expense Live Report (Admin)</h4>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Live branch-wise voucher count and total paid expenses visible to Admin Rajib.
+            </p>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+            Admin Live Expense View
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="rounded-xl bg-slate-900 text-white p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Total Vouchers</p>
+            <p id="kpi-voucher-count" class="text-2xl font-extrabold tabular-nums mt-1">0</p>
+            <p class="text-xs text-slate-300 mt-1">Issued vouchers</p>
+          </div>
+
+          <div class="rounded-xl bg-rose-50 border border-rose-200 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-rose-800">Total Paid Expense</p>
+            <p id="kpi-voucher-paid" class="text-2xl font-extrabold text-rose-950 tabular-nums mt-1">&#8377;0.00</p>
+            <p class="text-xs text-rose-700 mt-1">Sum of paid voucher amounts</p>
+          </div>
+
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Average Voucher Paid</p>
+            <p id="kpi-voucher-avg" class="text-2xl font-extrabold text-amber-950 tabular-nums mt-1">&#8377;0.00</p>
+            <p class="text-xs text-amber-700 mt-1">Per voucher expense</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto pt-1">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-2.5 pr-3">Branch</th>
+                <th class="py-2.5 px-3">Branch ID</th>
+                <th class="py-2.5 px-3">Next Voucher No</th>
+                <th class="py-2.5 px-3 text-right">Vouchers</th>
+                <th class="py-2.5 pl-3 text-right">Total Paid Expense</th>
+              </tr>
+            </thead>
+            <tbody id="voucher-breakdown-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ADMIN DELETE CONFIRMATION MODAL (NO alert/confirm)                    -->
+  <!-- ===================================================================== -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4">
+      <div>
+        <h4 id="delete-modal-title" class="text-base font-extrabold text-slate-900">Delete Record?</h4>
+        <p id="delete-modal-desc" class="text-xs sm:text-sm text-slate-600 mt-1">
+          Are you sure you want to delete this record? Totals and reports will recalculate immediately.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button
+          type="button"
+          id="cancel-delete-btn"
+          class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          id="confirm-delete-btn"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PRINTABLE A5 LANDSCAPE SHEET                                          -->
+  <!-- ===================================================================== -->
+  <div id="print-sheet" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------- */
+      /* CONFIGURATION & STORAGE KEYS                                        */
+      /* ------------------------------------------------------------------- */
+      const CREDENTIALS = {
+        branchPassword: '1234',
+        adminId: 'Rajib',
+        adminPassword: '5320'
+      };
+
+      const BRANCHES = [
+        { name: 'Kanarmor', code: 'KA-012' },
+        { name: 'Rajarhat', code: 'Ra-023' },
+        { name: 'Banganagar', code: 'Ba-03' }
+      ];
+
+      const STORAGE_KEYS = {
+        bills: 'drcscp_bills_v2',
+        nextSeq: 'drcscp_next_seq_v2',
+        bookings: 'drcscp_aadhaar_bookings_v1',
+        tokenSeq: 'drcscp_aadhaar_token_seq_v1',
+        vouchers: 'drcscp_vouchers_v1',
+        voucherSeq: 'drcscp_voucher_seq_v1'
+      };
+
+      const PORTAL_META = {
+        portalName: 'Digital Rajib CSC Portal',
+        since: 'Since 2023',
+        proprietors: 'Prop: Rajib Maity & Sukla Maity Purkait',
+        mobile: 'Mob: 8420192714 / 9836192714'
+      };
+
+      /* ------------------------------------------------------------------- */
+      /* APPLICATION STATE                                                   */
+      /* ------------------------------------------------------------------- */
+      const state = {
+        role: null, // 'branch' | 'admin' | null
+        activeBranch: 'Kanarmor',
+        activeTab: 'sales-book', // 'sales-book' | 'aadhaar-booking' | 'voucher-expense' | 'live-report'
+        reportBranch: 'All Branches',
+        generatedOtp: '',
+
+        // Sales Book state
+        bills: [],
+        nextSeq: 1,
+        items: [{ id: 1, name: '', rate: '' }],
+        nextItemRowId: 2,
+        editingBillId: null,
+        searchQuery: '',
+
+        // Aadhaar Booking state
+        bookings: [],
+        tokenSeqByBranch: {
+          Kanarmor: 0,
+          Rajarhat: 0,
+          Banganagar: 0
+        },
+        editingBookingId: null,
+        aadhaarSearchQuery: '',
+
+        // Voucher / Expense state (per-branch sequences starting at 1 -> Voch/01)
+        vouchers: [],
+        voucherSeqByBranch: {
+          Kanarmor: 1,
+          Rajarhat: 1,
+          Banganagar: 1
+        },
+        editingVoucherId: null,
+        voucherSearchQuery: '',
+
+        // Delete modal target: { kind: 'bill' | 'booking' | 'voucher', id: string } | null
+        pendingDelete: null
+      };
+
+      /* ------------------------------------------------------------------- */
+      /* HELPERS                                                             */
+      /* ------------------------------------------------------------------- */
+      function normalizeBranch(branchName) {
+        const raw = String(branchName || '').trim();
+        if (raw === 'Banganagr' || raw === 'Banganagar') return 'Banganagar';
+        if (raw === 'Rajarhart' || raw === 'Rajarhat') return 'Rajarhat';
+        if (raw === 'Kanarmor') return 'Kanarmor';
+        return 'Kanarmor';
+      }
+
+      function getBranchCode(branchName) {
+        const norm = normalizeBranch(branchName);
+        const found = BRANCHES.find((b) => b.name === norm);
+        return found ? found.code : 'KA-012';
+      }
+
+      function formatINR(amount) {
+        const num = Number(amount);
+        const safe = Number.isFinite(num) ? num : 0;
+        return '\u20B9' + safe.toFixed(2);
+      }
+
+      function formatInvoice(seq) {
+        const n = Math.max(1, parseInt(seq, 10) || 1);
+        return 'INV/' + String(n).padStart(3, '0');
+      }
+
+      function formatToken(seq) {
+        const n = Math.max(0, parseInt(seq, 10) || 0);
+        return String(n).padStart(2, '0');
+      }
+
+      function formatVoucher(seq) {
+        const n = Math.max(1, parseInt(seq, 10) || 1);
+        return 'Voch/' + String(n).padStart(2, '0');
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showBanner(elementId, message, isError) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        if (!message) {
+          el.textContent = '';
+          el.className = 'hidden rounded-xl px-3.5 py-2.5 text-xs font-semibold';
+          return;
+        }
+        el.textContent = message;
+        el.className = isError
+          ? 'rounded-xl px-3.5 py-2.5 text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200'
+          : 'rounded-xl px-3.5 py-2.5 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* STORAGE LOAD & SAVE                                                 */
+      /* ------------------------------------------------------------------- */
+      function loadBillsFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.bills);
+          const parsed = raw ? JSON.parse(raw) : [];
+          state.bills = Array.isArray(parsed)
+            ? parsed.map((bill) => ({
+                id: String(bill.id || ('bill_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+                invoiceNo: String(bill.invoiceNo || 'INV/001'),
+                dateStr: String(bill.dateStr || ''),
+                branch: normalizeBranch(bill.branch),
+                customerName: String(bill.customerName || 'Walk-in Customer'),
+                items: Array.isArray(bill.items)
+                  ? bill.items.map((it) => ({
+                      name: String(it.name || ''),
+                      rate: Number(it.rate) || 0
+                    }))
+                  : [],
+                billType: bill.billType === 'Credit' ? 'Credit' : 'Cash',
+                paymentMethod: ['UPI', 'Cash', 'UPI/Cash'].includes(bill.paymentMethod) ? bill.paymentMethod : 'UPI',
+                upiAmount: Number(bill.upiAmount) || 0,
+                cashAmount: Number(bill.cashAmount) || 0,
+                total: Number(bill.total) || 0
+              }))
+            : [];
+        } catch (err) {
+          state.bills = [];
+        }
+
+        try {
+          const storedSeq = parseInt(localStorage.getItem(STORAGE_KEYS.nextSeq) || '1', 10);
+          const maxExisting = state.bills.reduce((max, b) => {
+            const match = String(b.invoiceNo || '').match(/(\d+)$/);
+            const num = match ? parseInt(match[1], 10) : 0;
+            return Math.max(max, num);
+          }, 0);
+          state.nextSeq = Math.max(1, Number.isFinite(storedSeq) ? storedSeq : 1, maxExisting + 1);
+        } catch (err) {
+          state.nextSeq = 1;
+        }
+      }
+
+      function saveBillsToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.bills, JSON.stringify(state.bills));
+          localStorage.setItem(STORAGE_KEYS.nextSeq, String(state.nextSeq));
+        } catch (err) {
+          showBanner('bill-form-banner', 'Unable to save sales bills to browser storage.', true);
+        }
+      }
+
+      function loadBookingsFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.bookings);
+          const parsed = raw ? JSON.parse(raw) : [];
+          state.bookings = Array.isArray(parsed)
+            ? parsed.map((bk) => {
+                const totalAmount = Number(bk.totalAmount) || 0;
+                const advanceAmount = Number(bk.advanceAmount) || 0;
+                const dueAmount = Math.max(0, Number((totalAmount - advanceAmount).toFixed(2)));
+                return {
+                  id: String(bk.id || ('bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+                  tokenNo: formatToken(bk.tokenNo),
+                  dateStr: String(bk.dateStr || ''),
+                  branch: normalizeBranch(bk.branch),
+                  customerName: String(bk.customerName || 'Customer'),
+                  mobileNumber: String(bk.mobileNumber || ''),
+                  altMobileNumber: String(bk.altMobileNumber || ''),
+                  serviceType: String(bk.serviceType || 'Mobile Link'),
+                  paymentMode: ['Cash', 'UPI', 'Cash/UPI'].includes(bk.paymentMode) ? bk.paymentMode : 'Cash',
+                  cashAmount: Number(bk.cashAmount) || 0,
+                  upiAmount: Number(bk.upiAmount) || 0,
+                  totalAmount,
+                  advanceAmount,
+                  dueAmount
+                };
+              })
+            : [];
+        } catch (err) {
+          state.bookings = [];
+        }
+
+        const seqMap = { Kanarmor: 0, Rajarhat: 0, Banganagar: 0 };
+        try {
+          const rawSeq = localStorage.getItem(STORAGE_KEYS.tokenSeq);
+          const parsedSeq = rawSeq ? JSON.parse(rawSeq) : {};
+          BRANCHES.forEach((br) => {
+            const val = parseInt(parsedSeq[br.name], 10);
+            seqMap[br.name] = Number.isFinite(val) && val >= 0 ? val : 0;
+          });
+        } catch (err) {
+          // ignore malformed sequence storage
+        }
+
+        BRANCHES.forEach((br) => {
+          const maxTokenForBranch = state.bookings
+            .filter((b) => normalizeBranch(b.branch) === br.name)
+            .reduce((max, b) => {
+              const num = parseInt(b.tokenNo, 10);
+              return Number.isFinite(num) ? Math.max(max, num + 1) : max;
+            }, 0);
+          seqMap[br.name] = Math.max(seqMap[br.name], maxTokenForBranch);
+        });
+
+        state.tokenSeqByBranch = seqMap;
+      }
+
+      function saveBookingsToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.bookings, JSON.stringify(state.bookings));
+          localStorage.setItem(STORAGE_KEYS.tokenSeq, JSON.stringify(state.tokenSeqByBranch));
+        } catch (err) {
+          showBanner('aadhaar-form-banner', 'Unable to save Aadhaar bookings to browser storage.', true);
+        }
+      }
+
+      function loadVouchersFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.vouchers);
+          const parsed = raw ? JSON.parse(raw) : [];
+          state.vouchers = Array.isArray(parsed)
+            ? parsed.map((v) => ({
+                id: String(v.id || ('voch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+                voucherNo: String(v.voucherNo || 'Voch/01'),
+                dateStr: String(v.dateStr || ''),
+                branch: normalizeBranch(v.branch),
+                remark: String(v.remark || ''),
+                paidAmount: Number(v.paidAmount) || 0
+              }))
+            : [];
+        } catch (err) {
+          state.vouchers = [];
+        }
+
+        const vSeqMap = { Kanarmor: 1, Rajarhat: 1, Banganagar: 1 };
+        try {
+          const rawVSeq = localStorage.getItem(STORAGE_KEYS.voucherSeq);
+          const parsedVSeq = rawVSeq ? JSON.parse(rawVSeq) : {};
+          BRANCHES.forEach((br) => {
+            const val = parseInt(parsedVSeq[br.name], 10);
+            vSeqMap[br.name] = Number.isFinite(val) && val >= 1 ? val : 1;
+          });
+        } catch (err) {
+          // ignore malformed sequence storage
+        }
+
+        BRANCHES.forEach((br) => {
+          const maxVochForBranch = state.vouchers
+            .filter((v) => normalizeBranch(v.branch) === br.name)
+            .reduce((max, v) => {
+              const match = String(v.voucherNo || '').match(/(\d+)$/);
+              const num = match ? parseInt(match[1], 10) : 0;
+              return Math.max(max, num + 1);
+            }, 1);
+          vSeqMap[br.name] = Math.max(vSeqMap[br.name], maxVochForBranch);
+        });
+
+        state.voucherSeqByBranch = vSeqMap;
+      }
+
+      function saveVouchersToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.vouchers, JSON.stringify(state.vouchers));
+          localStorage.setItem(STORAGE_KEYS.voucherSeq, JSON.stringify(state.voucherSeqByBranch));
+        } catch (err) {
+          showBanner('voucher-form-banner', 'Unable to save vouchers to browser storage.', true);
+        }
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* CLOCK & LOGIN / LOGOUT                                              */
+      /* ------------------------------------------------------------------- */
+      function updateLiveClock() {
+        const clockEl = document.getElementById('live-clock');
+        if (!clockEl) return;
+        const now = new Date();
+        clockEl.textContent = now.toLocaleString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+      }
+
+      function setLoginMode(mode) {
+        const branchTab = document.getElementById('tab-branch-login');
+        const adminTab = document.getElementById('tab-admin-login');
+        const branchForm = document.getElementById('branch-login-form');
+        const adminForm = document.getElementById('admin-login-form');
+
+        showBanner('branch-login-banner', '', false);
+        showBanner('admin-login-banner', '', false);
+
+        if (mode === 'admin') {
+          adminTab.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-xs transition cursor-pointer';
+          branchTab.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+          adminForm.classList.remove('hidden');
+          branchForm.classList.add('hidden');
+        } else {
+          branchTab.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-xs transition cursor-pointer';
+          adminTab.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+          branchForm.classList.remove('hidden');
+          adminForm.classList.add('hidden');
+        }
+      }
+
+      function handleBranchLogin(event) {
+        event.preventDefault();
+        showBanner('branch-login-banner', '', false);
+
+        const branchSelect = document.getElementById('login-branch-select');
+        const pwdInput = document.getElementById('branch-password-input');
+        const selectedBranch = normalizeBranch(branchSelect?.value || 'Kanarmor');
+        const enteredPwd = (pwdInput?.value || '').trim();
+
+        if (!enteredPwd) {
+          showBanner('branch-login-banner', 'Please enter the branch password (1234).', true);
+          return;
+        }
+
+        if (enteredPwd !== CREDENTIALS.branchPassword) {
+          showBanner('branch-login-banner', 'Incorrect branch password. Permanent branch password is 1234.', true);
+          return;
+        }
+
+        pwdInput.value = CREDENTIALS.branchPassword;
+        openWorkspace('branch', selectedBranch);
+      }
+
+      function handleSendAdminOtp() {
+        showBanner('admin-login-banner', '', false);
+        const adminId = (document.getElementById('admin-id-input')?.value || '').trim();
+
+        if (adminId !== CREDENTIALS.adminId) {
+          showBanner('admin-login-banner', 'Invalid Admin ID. Use Rajib.', true);
+          return;
+        }
+
+        const otp = String(Math.floor(100000 + Math.random() * 900000));
+        state.generatedOtp = otp;
+
+        document.getElementById('admin-otp-status').textContent = 'OTP generated for Admin Rajib.';
+        document.getElementById('admin-generated-otp-code').textContent = otp;
+        document.getElementById('admin-otp-display-box').classList.remove('hidden');
+        document.getElementById('admin-otp-display-box').classList.add('flex');
+        document.getElementById('admin-otp-input').focus();
+      }
+
+      function handleAdminLogin(event) {
+        event.preventDefault();
+        showBanner('admin-login-banner', '', false);
+
+        const adminId = (document.getElementById('admin-id-input')?.value || '').trim();
+        const enteredOtp = (document.getElementById('admin-otp-input')?.value || '').trim();
+        const enteredPwd = (document.getElementById('admin-password-input')?.value || '').trim();
+
+        if (adminId !== CREDENTIALS.adminId) {
+          showBanner('admin-login-banner', 'Invalid Admin ID. Please enter Rajib.', true);
+          return;
+        }
+
+        if (!state.generatedOtp) {
+          showBanner('admin-login-banner', 'Please click Send OTP first.', true);
+          return;
+        }
+
+        if (!enteredOtp || enteredOtp !== state.generatedOtp) {
+          showBanner('admin-login-banner', 'Invalid 6-digit OTP. Check the generated OTP and try again.', true);
+          return;
+        }
+
+        if (enteredPwd !== CREDENTIALS.adminPassword) {
+          showBanner('admin-login-banner', 'Invalid Admin Password.', true);
+          return;
+        }
+
+        openWorkspace('admin', 'Kanarmor');
+      }
+
+      function openWorkspace(role, branchName) {
+        state.role = role;
+        state.activeBranch = normalizeBranch(branchName);
+        state.editingBillId = null;
+        state.editingBookingId = null;
+        state.editingVoucherId = null;
+
+        const badge = document.getElementById('header-role-badge');
+        const salesContext = document.getElementById('sales-book-context-label');
+        const aadhaarContext = document.getElementById('aadhaar-context-label');
+        const voucherContext = document.getElementById('voucher-context-label');
+        const billBranchSelect = document.getElementById('bill-branch-select');
+        const aadhaarBranchSelect = document.getElementById('aadhaar-branch-select');
+        const voucherBranchSelect = document.getElementById('voucher-branch-select');
+        const reportBranchFilter = document.getElementById('report-branch-filter');
+        const adminVoucherReportSection = document.getElementById('admin-voucher-report-section');
+
+        if (role === 'admin') {
+          badge.textContent = 'Admin • Rajib';
+          badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900';
+          salesContext.textContent = 'Sales Book • All Branches (Admin Full Control)';
+          aadhaarContext.textContent = 'Aadhaar Card Booking • All Branches (Admin Full Control)';
+          voucherContext.textContent = 'Voucher / Expense • All Branches (Admin Full Control)';
+
+          billBranchSelect.disabled = false;
+          billBranchSelect.value = 'Kanarmor';
+          aadhaarBranchSelect.disabled = false;
+          aadhaarBranchSelect.value = 'Kanarmor';
+          voucherBranchSelect.disabled = false;
+          voucherBranchSelect.value = 'Kanarmor';
+
+          reportBranchFilter.disabled = false;
+          reportBranchFilter.value = 'All Branches';
+          state.reportBranch = 'All Branches';
+          adminVoucherReportSection.classList.remove('hidden');
+        } else {
+          const code = getBranchCode(state.activeBranch);
+          badge.textContent = `Branch • ${state.activeBranch} (${code})`;
+          badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800';
+          salesContext.textContent = `Sales Book • ${state.activeBranch} (${code})`;
+          aadhaarContext.textContent = `Aadhaar Card Booking • ${state.activeBranch} (${code})`;
+          voucherContext.textContent = `Voucher / Expense • ${state.activeBranch} (${code})`;
+
+          billBranchSelect.disabled = true;
+          billBranchSelect.value = state.activeBranch;
+          aadhaarBranchSelect.disabled = true;
+          aadhaarBranchSelect.value = state.activeBranch;
+          voucherBranchSelect.disabled = true;
+          voucherBranchSelect.value = state.activeBranch;
+
+          reportBranchFilter.disabled = true;
+          reportBranchFilter.value = state.activeBranch;
+          state.reportBranch = state.activeBranch;
+          adminVoucherReportSection.classList.add('hidden');
+        }
+
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('workspace-screen').classList.remove('hidden');
+
+        resetBillForm(false);
+        resetAadhaarForm(false);
+        resetVoucherForm(false);
+        switchWorkspaceTab('sales-book');
+        renderAllViews();
+      }
+
+      function handleLogout() {
+        state.role = null;
+        state.generatedOtp = '';
+        state.editingBillId = null;
+        state.editingBookingId = null;
+        state.editingVoucherId = null;
+        state.pendingDelete = null;
+
+        document.getElementById('workspace-screen').classList.add('hidden');
+        document.getElementById('delete-modal').classList.add('hidden');
+        document.getElementById('login-screen').classList.remove('hidden');
+
+        document.getElementById('branch-password-input').value = CREDENTIALS.branchPassword;
+        document.getElementById('admin-otp-input').value = '';
+        document.getElementById('admin-password-input').value = '';
+        document.getElementById('admin-otp-display-box').classList.add('hidden');
+        document.getElementById('admin-otp-display-box').classList.remove('flex');
+        document.getElementById('admin-otp-status').textContent = 'Click Send OTP to generate a 6-digit OTP code';
+        setLoginMode('branch');
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* WORKSPACE TAB SWITCHING                                             */
+      /* ------------------------------------------------------------------- */
+      function switchWorkspaceTab(tabName) {
+        const validTab = ['sales-book', 'aadhaar-booking', 'voucher-expense', 'live-report'].includes(tabName)
+          ? tabName
+          : 'sales-book';
+        state.activeTab = validTab;
+
+        const tabs = [
+          { id: 'nav-tab-sales-book', viewId: 'sales-book-view', key: 'sales-book' },
+          { id: 'nav-tab-aadhaar-booking', viewId: 'aadhaar-booking-view', key: 'aadhaar-booking' },
+          { id: 'nav-tab-voucher-expense', viewId: 'voucher-expense-view', key: 'voucher-expense' },
+          { id: 'nav-tab-live-report', viewId: 'live-report-view', key: 'live-report' }
+        ];
+
+        tabs.forEach((t) => {
+          const btn = document.getElementById(t.id);
+          const view = document.getElementById(t.viewId);
+          const active = t.key === validTab;
+          if (btn) {
+            btn.className = active
+              ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition cursor-pointer'
+              : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer';
+          }
+          if (view) {
+            if (active) view.classList.remove('hidden');
+            else view.classList.add('hidden');
+          }
+        });
+
+        if (validTab === 'live-report') {
+          renderLiveBranchReport();
+        } else if (validTab === 'aadhaar-booking') {
+          syncAadhaarFormSummary();
+          renderSavedAadhaarTable();
+        } else if (validTab === 'voucher-expense') {
+          syncVoucherFormSummary();
+          renderSavedVouchersTable();
+        }
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* SALES BOOK: ITEMS, TOTALS, SPLIT PAYMENT & FORM                     */
+      /* ------------------------------------------------------------------- */
+      function calculateItemsTotal() {
+        return state.items.reduce((sum, row) => {
+          const r = parseFloat(row.rate);
+          return sum + (Number.isFinite(r) && r > 0 ? r : 0);
+        }, 0);
+      }
+
+      function renderItemRows() {
+        const container = document.getElementById('line-items-container');
+        if (!container) return;
+
+        container.innerHTML = state.items
+          .map((row, index) => {
+            const canRemove = state.items.length > 1;
+            return `
+              <div class="grid grid-cols-12 gap-2.5 items-center" data-row-id="${row.id}">
+                <div class="col-span-7 sm:col-span-8">
+                  <input
+                    type="text"
+                    data-field="name"
+                    data-row-id="${row.id}"
+                    value="${escapeHtml(row.name)}"
+                    placeholder="Item ${index + 1} name (e.g. Printout, CSC Form, Photo)"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+                  />
+                </div>
+                <div class="col-span-3 sm:col-span-3">
+                  <input
+                    type="number"
+                    data-field="rate"
+                    data-row-id="${row.id}"
+                    value="${escapeHtml(String(row.rate))}"
+                    min="0"
+                    step="0.01"
+                    placeholder="Rate &#8377;"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 tabular-nums focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+                  />
+                </div>
+                <div class="col-span-2 sm:col-span-1 flex justify-end">
+                  <button
+                    type="button"
+                    data-remove-row="${row.id}"
+                    ${canRemove ? '' : 'disabled'}
+                    title="Remove item"
+                    class="w-9 h-9 rounded-xl border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 disabled:opacity-35 disabled:pointer-events-none text-sm font-bold transition cursor-pointer"
+                  >
+                    &times;
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function syncSplitPaymentFields() {
+        const mode = document.getElementById('payment-mode-select')?.value || 'UPI';
+        const upiWrap = document.getElementById('split-upi-wrapper');
+        const cashWrap = document.getElementById('split-cash-wrapper');
+        const hint = document.getElementById('split-payment-hint');
+        const total = calculateItemsTotal();
+
+        if (mode === 'UPI/Cash') {
+          upiWrap.classList.remove('hidden');
+          cashWrap.classList.remove('hidden');
+          hint.classList.remove('hidden');
+          hint.textContent = `Split payment must equal Grand Total (${formatINR(total)}).`;
+        } else {
+          upiWrap.classList.add('hidden');
+          cashWrap.classList.add('hidden');
+          hint.classList.add('hidden');
+          hint.textContent = '';
+        }
+      }
+
+      function getCurrentTargetInvoiceNumber() {
+        if (state.editingBillId) {
+          const existing = state.bills.find((b) => b.id === state.editingBillId);
+          if (existing) return existing.invoiceNo;
+        }
+        return formatInvoice(state.nextSeq);
+      }
+
+      function syncBillSummary() {
+        const nextInv = formatInvoice(state.nextSeq);
+        const currentInv = getCurrentTargetInvoiceNumber();
+        const branch = normalizeBranch(document.getElementById('bill-branch-select')?.value || state.activeBranch);
+        const billType = document.getElementById('bill-type-select')?.value || 'Cash';
+        const paymentMode = document.getElementById('payment-mode-select')?.value || 'UPI';
+        const total = calculateItemsTotal();
+
+        document.getElementById('next-invoice-number-display').textContent = nextInv;
+        document.getElementById('form-invoice-pill').textContent = state.editingBillId ? `Editing ${currentInv}` : currentInv;
+        document.getElementById('summary-invoice-no').textContent = currentInv;
+        document.getElementById('summary-branch').textContent = branch;
+        document.getElementById('summary-bill-type').textContent = billType;
+        document.getElementById('summary-payment-mode').textContent = paymentMode;
+        document.getElementById('summary-items-count').textContent = String(state.items.length);
+        document.getElementById('live-grand-total').textContent = formatINR(total);
+
+        syncSplitPaymentFields();
+      }
+
+      function resetBillForm(clearBanner = true) {
+        state.editingBillId = null;
+        state.items = [{ id: state.nextItemRowId++, name: '', rate: '' }];
+
+        document.getElementById('bill-form-heading').textContent = 'New Sales Bill';
+        document.getElementById('cancel-edit-btn').classList.add('hidden');
+        document.getElementById('save-print-bill-btn').textContent = 'Save & Print A5';
+
+        if (state.role === 'admin') {
+          document.getElementById('bill-branch-select').value = 'Kanarmor';
+        } else {
+          document.getElementById('bill-branch-select').value = state.activeBranch;
+        }
+
+        document.getElementById('customer-name-input').value = '';
+        document.getElementById('bill-type-select').value = 'Cash';
+        document.getElementById('payment-mode-select').value = 'UPI';
+        document.getElementById('split-upi-input').value = '';
+        document.getElementById('split-cash-input').value = '';
+
+        if (clearBanner) {
+          showBanner('bill-form-banner', '', false);
+        }
+
+        renderItemRows();
+        syncBillSummary();
+      }
+
+      function startEditingBill(billId) {
+        if (state.role !== 'admin') return;
+        const bill = state.bills.find((b) => b.id === billId);
+        if (!bill) return;
+
+        state.editingBillId = bill.id;
+        state.nextItemRowId += 1;
+        state.items = (bill.items && bill.items.length > 0 ? bill.items : [{ name: '', rate: '' }]).map((it, idx) => ({
+          id: state.nextItemRowId + idx,
+          name: it.name || '',
+          rate: it.rate ?? ''
+        }));
+        state.nextItemRowId += state.items.length + 1;
+
+        document.getElementById('bill-form-heading').textContent = `Modify Bill (${bill.invoiceNo})`;
+        document.getElementById('cancel-edit-btn').classList.remove('hidden');
+        document.getElementById('save-print-bill-btn').textContent = 'Update & Print A5';
+
+        document.getElementById('bill-branch-select').value = normalizeBranch(bill.branch);
+        document.getElementById('customer-name-input').value = bill.customerName || '';
+        document.getElementById('bill-type-select').value = bill.billType === 'Credit' ? 'Credit' : 'Cash';
+        document.getElementById('payment-mode-select').value = bill.paymentMethod || 'UPI';
+
+        if (bill.paymentMethod === 'UPI/Cash') {
+          document.getElementById('split-upi-input').value = String(bill.upiAmount ?? '');
+          document.getElementById('split-cash-input').value = String(bill.cashAmount ?? '');
+        } else {
+          document.getElementById('split-upi-input').value = '';
+          document.getElementById('split-cash-input').value = '';
+        }
+
+        showBanner('bill-form-banner', `Loaded ${bill.invoiceNo} for modification.`, false);
+        switchWorkspaceTab('sales-book');
+        renderItemRows();
+        syncBillSummary();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function handleSaveOrUpdateBill(event) {
+        event.preventDefault();
+        showBanner('bill-form-banner', '', false);
+
+        const branch =
+          state.role === 'admin'
+            ? normalizeBranch(document.getElementById('bill-branch-select')?.value || 'Kanarmor')
+            : normalizeBranch(state.activeBranch);
+
+        const customerName = (document.getElementById('customer-name-input')?.value || '').trim();
+        const billType = document.getElementById('bill-type-select')?.value === 'Credit' ? 'Credit' : 'Cash';
+        const paymentMethod = ['UPI', 'Cash', 'UPI/Cash'].includes(document.getElementById('payment-mode-select')?.value)
+          ? document.getElementById('payment-mode-select').value
+          : 'UPI';
+
+        if (!customerName) {
+          showBanner('bill-form-banner', 'Please enter Customer Name.', true);
+          document.getElementById('customer-name-input')?.focus();
+          return;
+        }
+
+        const cleanedItems = [];
+        for (const row of state.items) {
+          const itemName = String(row.name || '').trim();
+          const rateNum = parseFloat(row.rate);
+          if (!itemName) {
+            showBanner('bill-form-banner', 'Please enter an item name for every item row.', true);
+            return;
+          }
+          if (!Number.isFinite(rateNum) || rateNum <= 0) {
+            showBanner('bill-form-banner', `Please enter a valid rate greater than 0 for "${itemName}".`, true);
+            return;
+          }
+          cleanedItems.push({
+            name: itemName,
+            rate: Number(rateNum.toFixed(2))
+          });
+        }
+
+        const total = Number(cleanedItems.reduce((sum, it) => sum + it.rate, 0).toFixed(2));
+
+        let upiAmount = 0;
+        let cashAmount = 0;
+
+        if (paymentMethod === 'UPI') {
+          upiAmount = total;
+          cashAmount = 0;
+        } else if (paymentMethod === 'Cash') {
+          upiAmount = 0;
+          cashAmount = total;
+        } else {
+          const rawUpi = parseFloat(document.getElementById('split-upi-input')?.value || '');
+          const rawCash = parseFloat(document.getElementById('split-cash-input')?.value || '');
+          upiAmount = Number.isFinite(rawUpi) && rawUpi >= 0 ? rawUpi : NaN;
+          cashAmount = Number.isFinite(rawCash) && rawCash >= 0 ? rawCash : NaN;
+
+          if (!Number.isFinite(upiAmount) || !Number.isFinite(cashAmount)) {
+            showBanner('bill-form-banner', 'Please enter both UPI and Cash amounts for UPI/Cash split payment.', true);
+            return;
+          }
+
+          if (Math.abs((upiAmount + cashAmount) - total) > 0.01) {
+            showBanner(
+              'bill-form-banner',
+              `Split amounts (${formatINR(upiAmount + cashAmount)}) must equal Grand Total (${formatINR(total)}).`,
+              true
+            );
+            return;
+          }
+          upiAmount = Number(upiAmount.toFixed(2));
+          cashAmount = Number(cashAmount.toFixed(2));
+        }
+
+        const wasEditing = Boolean(state.editingBillId && state.role === 'admin');
+        let targetBill;
+
+        if (wasEditing) {
+          const idx = state.bills.findIndex((b) => b.id === state.editingBillId);
+          if (idx !== -1) {
+            targetBill = {
+              ...state.bills[idx],
+              branch,
+              customerName,
+              items: cleanedItems,
+              billType,
+              paymentMethod,
+              upiAmount,
+              cashAmount,
+              total
+            };
+            state.bills[idx] = targetBill;
+          }
+        }
+
+        if (!targetBill) {
+          const invoiceNo = formatInvoice(state.nextSeq);
+          const dateStr = new Date().toLocaleString('en-IN', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
+          targetBill = {
+            id: 'bill_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            invoiceNo,
+            dateStr,
+            branch,
+            customerName,
+            items: cleanedItems,
+            billType,
+            paymentMethod,
+            upiAmount,
+            cashAmount,
+            total
+          };
+
+          state.bills.unshift(targetBill);
+          state.nextSeq += 1;
+        }
+
+        saveBillsToStorage();
+        const statusMsg = wasEditing
+          ? `Updated ${targetBill.invoiceNo} (${targetBill.branch}). Printing A5 Landscape...`
+          : `Saved ${targetBill.invoiceNo} (${targetBill.branch}). Printing A5 Landscape...`;
+
+        resetBillForm(false);
+        showBanner('bill-form-banner', statusMsg, false);
+        renderAllViews();
+        printBillA5Landscape(targetBill);
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* AADHAAR CARD BOOKING: TOKENS, ADVANCE/DUE, SPLIT & FORM             */
+      /* ------------------------------------------------------------------- */
+      function getSelectedAadhaarBranch() {
+        return state.role === 'admin'
+          ? normalizeBranch(document.getElementById('aadhaar-branch-select')?.value || 'Kanarmor')
+          : normalizeBranch(state.activeBranch);
+      }
+
+      function getNextTokenForBranch(branchName) {
+        const norm = normalizeBranch(branchName);
+        const seq = state.tokenSeqByBranch[norm] ?? 0;
+        return formatToken(seq);
+      }
+
+      function getCurrentTargetToken(branchName) {
+        if (state.editingBookingId) {
+          const existing = state.bookings.find((b) => b.id === state.editingBookingId);
+          if (existing) return existing.tokenNo;
+        }
+        return getNextTokenForBranch(branchName);
+      }
+
+      function computeAadhaarAmounts() {
+        const rawTotal = parseFloat(document.getElementById('aadhaar-total-amount')?.value || '');
+        const rawAdvance = parseFloat(document.getElementById('aadhaar-advance-amount')?.value || '');
+        const totalAmount = Number.isFinite(rawTotal) && rawTotal > 0 ? Number(rawTotal.toFixed(2)) : 0;
+        const advanceAmount = Number.isFinite(rawAdvance) && rawAdvance > 0 ? Number(rawAdvance.toFixed(2)) : 0;
+        const dueAmount = Math.max(0, Number((totalAmount - advanceAmount).toFixed(2)));
+        return { totalAmount, advanceAmount, dueAmount };
+      }
+
+      function syncAadhaarSplitUI() {
+        const mode = document.getElementById('aadhaar-payment-mode')?.value || 'Cash';
+        const splitBox = document.getElementById('aadhaar-split-box');
+        const hint = document.getElementById('aadhaar-split-hint');
+        const { advanceAmount } = computeAadhaarAmounts();
+
+        if (mode === 'Cash/UPI') {
+          splitBox.classList.remove('hidden');
+          splitBox.classList.add('grid');
+          hint.textContent = `Cash + UPI advance shares must equal Advance Amount (${formatINR(advanceAmount)}).`;
+        } else {
+          splitBox.classList.add('hidden');
+          splitBox.classList.remove('grid');
+          hint.textContent = '';
+        }
+      }
+
+      function syncAadhaarFormSummary() {
+        const branch = getSelectedAadhaarBranch();
+        const nextTok = getNextTokenForBranch(branch);
+        const targetTok = getCurrentTargetToken(branch);
+        const serviceType = document.getElementById('aadhaar-service-type')?.value || 'Mobile Link';
+        const paymentMode = document.getElementById('aadhaar-payment-mode')?.value || 'Cash';
+        const { totalAmount, advanceAmount, dueAmount } = computeAadhaarAmounts();
+
+        document.getElementById('next-token-number-display').textContent = nextTok;
+        document.getElementById('form-token-pill').textContent = state.editingBookingId
+          ? `Editing Token: ${targetTok}`
+          : `Token: ${targetTok}`;
+        document.getElementById('aadhaar-due-display').value = formatINR(dueAmount);
+
+        document.getElementById('preview-token-no').textContent = targetTok;
+        document.getElementById('preview-aadhaar-branch').textContent = branch;
+        document.getElementById('preview-aadhaar-service').textContent = serviceType;
+        document.getElementById('preview-aadhaar-payment').textContent = paymentMode;
+        document.getElementById('preview-aadhaar-total').textContent = formatINR(totalAmount);
+        document.getElementById('preview-aadhaar-advance').textContent = formatINR(advanceAmount);
+        document.getElementById('preview-aadhaar-due').textContent = formatINR(dueAmount);
+
+        syncAadhaarSplitUI();
+      }
+
+      function resetAadhaarForm(clearBanner = true) {
+        state.editingBookingId = null;
+
+        document.getElementById('aadhaar-form-heading').textContent = 'New Aadhaar Card Booking';
+        document.getElementById('cancel-aadhaar-edit-btn').classList.add('hidden');
+        document.getElementById('save-print-aadhaar-btn').textContent = 'Save & Print A5 Slip';
+
+        if (state.role === 'admin') {
+          document.getElementById('aadhaar-branch-select').value = 'Kanarmor';
+        } else {
+          document.getElementById('aadhaar-branch-select').value = state.activeBranch;
+        }
+
+        document.getElementById('aadhaar-customer-name').value = '';
+        document.getElementById('aadhaar-service-type').value = 'Mobile Link';
+        document.getElementById('aadhaar-mobile-input').value = '';
+        document.getElementById('aadhaar-alt-mobile-input').value = '';
+        document.getElementById('aadhaar-payment-mode').value = 'Cash';
+        document.getElementById('aadhaar-total-amount').value = '';
+        document.getElementById('aadhaar-advance-amount').value = '';
+        document.getElementById('aadhaar-split-cash').value = '';
+        document.getElementById('aadhaar-split-upi').value = '';
+
+        if (clearBanner) {
+          showBanner('aadhaar-form-banner', '', false);
+        }
+
+        syncAadhaarFormSummary();
+      }
+
+      function startEditingBooking(bookingId) {
+        if (state.role !== 'admin') return;
+        const bk = state.bookings.find((b) => b.id === bookingId);
+        if (!bk) return;
+
+        state.editingBookingId = bk.id;
+        document.getElementById('aadhaar-form-heading').textContent = `Modify Booking (Token ${bk.tokenNo})`;
+        document.getElementById('cancel-aadhaar-edit-btn').classList.remove('hidden');
+        document.getElementById('save-print-aadhaar-btn').textContent = 'Update & Print A5 Slip';
+
+        document.getElementById('aadhaar-branch-select').value = normalizeBranch(bk.branch);
+        document.getElementById('aadhaar-customer-name').value = bk.customerName || '';
+        document.getElementById('aadhaar-service-type').value = bk.serviceType || 'Mobile Link';
+        document.getElementById('aadhaar-mobile-input').value = bk.mobileNumber || '';
+        document.getElementById('aadhaar-alt-mobile-input').value = bk.altMobileNumber || '';
+        document.getElementById('aadhaar-payment-mode').value = bk.paymentMode || 'Cash';
+        document.getElementById('aadhaar-total-amount').value = String(bk.totalAmount ?? '');
+        document.getElementById('aadhaar-advance-amount').value = String(bk.advanceAmount ?? '');
+
+        if (bk.paymentMode === 'Cash/UPI') {
+          document.getElementById('aadhaar-split-cash').value = String(bk.cashAmount ?? '');
+          document.getElementById('aadhaar-split-upi').value = String(bk.upiAmount ?? '');
+        } else {
+          document.getElementById('aadhaar-split-cash').value = '';
+          document.getElementById('aadhaar-split-upi').value = '';
+        }
+
+        showBanner('aadhaar-form-banner', `Loaded Token ${bk.tokenNo} (${bk.branch}) for editing.`, false);
+        switchWorkspaceTab('aadhaar-booking');
+        syncAadhaarFormSummary();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function handleSaveOrUpdateBooking(event) {
+        event.preventDefault();
+        showBanner('aadhaar-form-banner', '', false);
+
+        const branch = getSelectedAadhaarBranch();
+        const customerName = (document.getElementById('aadhaar-customer-name')?.value || '').trim();
+        const serviceType = (document.getElementById('aadhaar-service-type')?.value || 'Mobile Link').trim();
+        const mobileNumber = (document.getElementById('aadhaar-mobile-input')?.value || '').trim();
+        const altMobileNumber = (document.getElementById('aadhaar-alt-mobile-input')?.value || '').trim();
+        const paymentMode = ['Cash', 'UPI', 'Cash/UPI'].includes(document.getElementById('aadhaar-payment-mode')?.value)
+          ? document.getElementById('aadhaar-payment-mode').value
+          : 'Cash';
+
+        const rawTotal = parseFloat(document.getElementById('aadhaar-total-amount')?.value || '');
+        const rawAdvance = parseFloat(document.getElementById('aadhaar-advance-amount')?.value || '');
+
+        if (!customerName) {
+          showBanner('aadhaar-form-banner', 'Please enter Customer Name.', true);
+          document.getElementById('aadhaar-customer-name')?.focus();
+          return;
+        }
+
+        if (!mobileNumber || mobileNumber.replace(/\D/g, '').length < 6) {
+          showBanner('aadhaar-form-banner', 'Please enter a valid Mobile Number.', true);
+          document.getElementById('aadhaar-mobile-input')?.focus();
+          return;
+        }
+
+        if (!Number.isFinite(rawTotal) || rawTotal <= 0) {
+          showBanner('aadhaar-form-banner', 'Please enter a valid Total Amount greater than 0.', true);
+          document.getElementById('aadhaar-total-amount')?.focus();
+          return;
+        }
+
+        const totalAmount = Number(rawTotal.toFixed(2));
+        const advanceAmount = Number.isFinite(rawAdvance) && rawAdvance >= 0 ? Number(rawAdvance.toFixed(2)) : 0;
+
+        if (advanceAmount > totalAmount) {
+          showBanner('aadhaar-form-banner', 'Advance Amount cannot be greater than Total Amount.', true);
+          return;
+        }
+
+        const dueAmount = Math.max(0, Number((totalAmount - advanceAmount).toFixed(2)));
+
+        let cashAmount = 0;
+        let upiAmount = 0;
+
+        if (paymentMode === 'Cash') {
+          cashAmount = advanceAmount;
+          upiAmount = 0;
+        } else if (paymentMode === 'UPI') {
+          upiAmount = advanceAmount;
+          cashAmount = 0;
+        } else {
+          const rawSplitCash = parseFloat(document.getElementById('aadhaar-split-cash')?.value || '');
+          const rawSplitUpi = parseFloat(document.getElementById('aadhaar-split-upi')?.value || '');
+          const splitCash = Number.isFinite(rawSplitCash) && rawSplitCash >= 0 ? rawSplitCash : NaN;
+          const splitUpi = Number.isFinite(rawSplitUpi) && rawSplitUpi >= 0 ? rawSplitUpi : NaN;
+
+          if (!Number.isFinite(splitCash) || !Number.isFinite(splitUpi)) {
+            showBanner('aadhaar-form-banner', 'Please enter both Cash and UPI advance amounts for Cash/UPI mode.', true);
+            return;
+          }
+
+          if (Math.abs((splitCash + splitUpi) - advanceAmount) > 0.01) {
+            showBanner(
+              'aadhaar-form-banner',
+              `Cash + UPI advance (${formatINR(splitCash + splitUpi)}) must equal Advance Amount (${formatINR(advanceAmount)}).`,
+              true
+            );
+            return;
+          }
+
+          cashAmount = Number(splitCash.toFixed(2));
+          upiAmount = Number(splitUpi.toFixed(2));
+        }
+
+        const wasEditing = Boolean(state.editingBookingId && state.role === 'admin');
+        let targetBooking;
+
+        if (wasEditing) {
+          const idx = state.bookings.findIndex((b) => b.id === state.editingBookingId);
+          if (idx !== -1) {
+            targetBooking = {
+              ...state.bookings[idx],
+              branch,
+              customerName,
+              mobileNumber,
+              altMobileNumber,
+              serviceType,
+              paymentMode,
+              cashAmount,
+              upiAmount,
+              totalAmount,
+              advanceAmount,
+              dueAmount
+            };
+            state.bookings[idx] = targetBooking;
+          }
+        }
+
+        if (!targetBooking) {
+          const currentSeq = state.tokenSeqByBranch[branch] ?? 0;
+          const tokenNo = formatToken(currentSeq);
+          const dateStr = new Date().toLocaleString('en-IN', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
+          targetBooking = {
+            id: 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            tokenNo,
+            dateStr,
+            branch,
+            customerName,
+            mobileNumber,
+            altMobileNumber,
+            serviceType,
+            paymentMode,
+            cashAmount,
+            upiAmount,
+            totalAmount,
+            advanceAmount,
+            dueAmount
+          };
+
+          state.bookings.unshift(targetBooking);
+          state.tokenSeqByBranch[branch] = currentSeq + 1;
+        }
+
+        saveBookingsToStorage();
+        const statusMsg = wasEditing
+          ? `Updated Aadhaar booking Token ${targetBooking.tokenNo} (${targetBooking.branch}). Printing A5 Slip...`
+          : `Saved Aadhaar booking Token ${targetBooking.tokenNo} (${targetBooking.branch}). Printing A5 Slip...`;
+
+        resetAadhaarForm(false);
+        showBanner('aadhaar-form-banner', statusMsg, false);
+        renderAllViews();
+        printBookingA5Landscape(targetBooking);
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* VOUCHER / EXPENSE: PER-BRANCH Voch/01 SEQUENCE & FORM              */
+      /* ------------------------------------------------------------------- */
+      function getSelectedVoucherBranch() {
+        return state.role === 'admin'
+          ? normalizeBranch(document.getElementById('voucher-branch-select')?.value || 'Kanarmor')
+          : normalizeBranch(state.activeBranch);
+      }
+
+      function getNextVoucherNoForBranch(branchName) {
+        const norm = normalizeBranch(branchName);
+        const seq = state.voucherSeqByBranch[norm] ?? 1;
+        return formatVoucher(seq);
+      }
+
+      function getCurrentTargetVoucherNo(branchName) {
+        if (state.editingVoucherId) {
+          const existing = state.vouchers.find((v) => v.id === state.editingVoucherId);
+          if (existing) return existing.voucherNo;
+        }
+        return getNextVoucherNoForBranch(branchName);
+      }
+
+      function syncVoucherFormSummary() {
+        const branch = getSelectedVoucherBranch();
+        const nextVoch = getNextVoucherNoForBranch(branch);
+        const targetVoch = getCurrentTargetVoucherNo(branch);
+        const rawPaid = parseFloat(document.getElementById('voucher-paid-input')?.value || '');
+        const paidAmount = Number.isFinite(rawPaid) && rawPaid > 0 ? Number(rawPaid.toFixed(2)) : 0;
+        const remark = (document.getElementById('voucher-remark-input')?.value || '').trim();
+
+        document.getElementById('next-voucher-number-display').textContent = nextVoch;
+        document.getElementById('voucher-no-display').value = targetVoch;
+        document.getElementById('form-voucher-pill').textContent = state.editingVoucherId
+          ? `Editing: ${targetVoch}`
+          : `Voucher No: ${targetVoch}`;
+
+        document.getElementById('preview-voucher-no').textContent = targetVoch;
+        document.getElementById('preview-voucher-branch').textContent = branch;
+        document.getElementById('preview-voucher-remark').textContent = remark || '-';
+        document.getElementById('preview-voucher-paid').textContent = formatINR(paidAmount);
+      }
+
+      function resetVoucherForm(clearBanner = true) {
+        state.editingVoucherId = null;
+
+        document.getElementById('voucher-form-heading').textContent = 'New Expense Voucher';
+        document.getElementById('cancel-voucher-edit-btn').classList.add('hidden');
+        document.getElementById('save-print-voucher-btn').textContent = 'Save & Print A5 Voucher';
+
+        if (state.role === 'admin') {
+          document.getElementById('voucher-branch-select').value = 'Kanarmor';
+        } else {
+          document.getElementById('voucher-branch-select').value = state.activeBranch;
+        }
+
+        document.getElementById('voucher-paid-input').value = '';
+        document.getElementById('voucher-remark-input').value = '';
+
+        if (clearBanner) {
+          showBanner('voucher-form-banner', '', false);
+        }
+
+        syncVoucherFormSummary();
+      }
+
+      function startEditingVoucher(voucherId) {
+        if (state.role !== 'admin') return;
+        const voch = state.vouchers.find((v) => v.id === voucherId);
+        if (!voch) return;
+
+        state.editingVoucherId = voch.id;
+        document.getElementById('voucher-form-heading').textContent = `Modify Voucher (${voch.voucherNo})`;
+        document.getElementById('cancel-voucher-edit-btn').classList.remove('hidden');
+        document.getElementById('save-print-voucher-btn').textContent = 'Update & Print A5 Voucher';
+
+        document.getElementById('voucher-branch-select').value = normalizeBranch(voch.branch);
+        document.getElementById('voucher-paid-input').value = String(voch.paidAmount ?? '');
+        document.getElementById('voucher-remark-input').value = voch.remark || '';
+
+        showBanner('voucher-form-banner', `Loaded ${voch.voucherNo} (${voch.branch}) for editing.`, false);
+        switchWorkspaceTab('voucher-expense');
+        syncVoucherFormSummary();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function handleSaveOrUpdateVoucher(event) {
+        event.preventDefault();
+        showBanner('voucher-form-banner', '', false);
+
+        const branch = getSelectedVoucherBranch();
+        const rawPaid = parseFloat(document.getElementById('voucher-paid-input')?.value || '');
+        const remark = (document.getElementById('voucher-remark-input')?.value || '').trim();
+
+        if (!Number.isFinite(rawPaid) || rawPaid <= 0) {
+          showBanner('voucher-form-banner', 'Please enter a valid Paid amount greater than 0.', true);
+          document.getElementById('voucher-paid-input')?.focus();
+          return;
+        }
+
+        if (!remark) {
+          showBanner('voucher-form-banner', 'Please enter a Remark for this voucher.', true);
+          document.getElementById('voucher-remark-input')?.focus();
+          return;
+        }
+
+        const paidAmount = Number(rawPaid.toFixed(2));
+        const wasEditing = Boolean(state.editingVoucherId && state.role === 'admin');
+        let targetVoucher;
+
+        if (wasEditing) {
+          const idx = state.vouchers.findIndex((v) => v.id === state.editingVoucherId);
+          if (idx !== -1) {
+            targetVoucher = {
+              ...state.vouchers[idx],
+              branch,
+              remark,
+              paidAmount
+            };
+            state.vouchers[idx] = targetVoucher;
+          }
+        }
+
+        if (!targetVoucher) {
+          const currentSeq = state.voucherSeqByBranch[branch] ?? 1;
+          const voucherNo = formatVoucher(currentSeq);
+          const dateStr = new Date().toLocaleString('en-IN', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
+          targetVoucher = {
+            id: 'voch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            voucherNo,
+            dateStr,
+            branch,
+            remark,
+            paidAmount
+          };
+
+          state.vouchers.unshift(targetVoucher);
+          state.voucherSeqByBranch[branch] = currentSeq + 1;
+        }
+
+        saveVouchersToStorage();
+        const statusMsg = wasEditing
+          ? `Updated ${targetVoucher.voucherNo} (${targetVoucher.branch}). Printing A5 Voucher...`
+          : `Saved ${targetVoucher.voucherNo} (${targetVoucher.branch}). Printing A5 Voucher...`;
+
+        resetVoucherForm(false);
+        showBanner('voucher-form-banner', statusMsg, false);
+        renderAllViews();
+        printVoucherA5Landscape(targetVoucher);
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* DELETE MODAL (ADMIN ONLY — BILLS, BOOKINGS & VOUCHERS)              */
+      /* ------------------------------------------------------------------- */
+      function openDeleteModal(kind, id) {
+        if (state.role !== 'admin') return;
+
+        if (kind === 'bill') {
+          const bill = state.bills.find((b) => b.id === id);
+          if (!bill) return;
+          state.pendingDelete = { kind: 'bill', id: bill.id };
+          document.getElementById('delete-modal-title').textContent = 'Delete Sales Invoice?';
+          document.getElementById('delete-modal-desc').textContent =
+            `Delete invoice ${bill.invoiceNo} for ${bill.customerName} (${bill.branch}, ${formatINR(bill.total)})? Reports will update immediately.`;
+          document.getElementById('delete-modal').classList.remove('hidden');
+          return;
+        }
+
+        if (kind === 'booking') {
+          const bk = state.bookings.find((b) => b.id === id);
+          if (!bk) return;
+          state.pendingDelete = { kind: 'booking', id: bk.id };
+          document.getElementById('delete-modal-title').textContent = 'Delete Aadhaar Booking?';
+          document.getElementById('delete-modal-desc').textContent =
+            `Delete Token ${bk.tokenNo} for ${bk.customerName} (${bk.branch}, Due ${formatINR(bk.dueAmount)})? Live report totals will update immediately.`;
+          document.getElementById('delete-modal').classList.remove('hidden');
+          return;
+        }
+
+        if (kind === 'voucher') {
+          const voch = state.vouchers.find((v) => v.id === id);
+          if (!voch) return;
+          state.pendingDelete = { kind: 'voucher', id: voch.id };
+          document.getElementById('delete-modal-title').textContent = 'Delete Expense Voucher?';
+          document.getElementById('delete-modal-desc').textContent =
+            `Delete voucher ${voch.voucherNo} (${voch.branch}, Paid ${formatINR(voch.paidAmount)})? Live expense report will update immediately.`;
+          document.getElementById('delete-modal').classList.remove('hidden');
+        }
+      }
+
+      function closeDeleteModal() {
+        state.pendingDelete = null;
+        document.getElementById('delete-modal').classList.add('hidden');
+      }
+
+      function confirmDelete() {
+        if (state.role !== 'admin' || !state.pendingDelete) return;
+        const { kind, id } = state.pendingDelete;
+
+        if (kind === 'bill') {
+          const deletedBill = state.bills.find((b) => b.id === id);
+          state.bills = state.bills.filter((b) => b.id !== id);
+          if (state.editingBillId === id) resetBillForm(false);
+          saveBillsToStorage();
+          closeDeleteModal();
+          renderAllViews();
+          if (deletedBill) {
+            showBanner('bill-form-banner', `Deleted invoice ${deletedBill.invoiceNo}.`, false);
+          }
+          return;
+        }
+
+        if (kind === 'booking') {
+          const deletedBk = state.bookings.find((b) => b.id === id);
+          state.bookings = state.bookings.filter((b) => b.id !== id);
+          if (state.editingBookingId === id) resetAadhaarForm(false);
+          saveBookingsToStorage();
+          closeDeleteModal();
+          renderAllViews();
+          if (deletedBk) {
+            showBanner('aadhaar-form-banner', `Deleted Aadhaar booking Token ${deletedBk.tokenNo}.`, false);
+          }
+          return;
+        }
+
+        if (kind === 'voucher') {
+          const deletedVoch = state.vouchers.find((v) => v.id === id);
+          state.vouchers = state.vouchers.filter((v) => v.id !== id);
+          if (state.editingVoucherId === id) resetVoucherForm(false);
+          saveVouchersToStorage();
+          closeDeleteModal();
+          renderAllViews();
+          if (deletedVoch) {
+            showBanner('voucher-form-banner', `Deleted voucher ${deletedVoch.voucherNo}.`, false);
+          }
+        }
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* SAVED TABLES (BILLS, AADHAAR BOOKINGS & VOUCHERS)                  */
+      /* ------------------------------------------------------------------- */
+      function getVisibleBills() {
+        if (state.role === 'admin') {
+          return state.bills;
+        }
+        return state.bills.filter((b) => normalizeBranch(b.branch) === state.activeBranch);
+      }
+
+      function renderSavedBillsTable() {
+        const tbody = document.getElementById('saved-bills-tbody');
+        const titleEl = document.getElementById('saved-bills-title');
+        const subtitleEl = document.getElementById('saved-bills-subtitle');
+        if (!tbody) return;
+
+        titleEl.textContent =
+          state.role === 'admin'
+            ? 'Saved Sales Bills (All Branches)'
+            : `Saved Sales Bills (${state.activeBranch})`;
+
+        const visible = getVisibleBills();
+        const q = (state.searchQuery || '').trim().toLowerCase();
+
+        const filtered = visible.filter((bill) => {
+          if (!q) return true;
+          const invHit = String(bill.invoiceNo || '').toLowerCase().includes(q);
+          const custHit = String(bill.customerName || '').toLowerCase().includes(q);
+          const branchHit = normalizeBranch(bill.branch).toLowerCase().includes(q);
+          const itemHit = (bill.items || []).some((it) => String(it.name || '').toLowerCase().includes(q));
+          return invHit || custHit || branchHit || itemHit;
+        });
+
+        subtitleEl.textContent = `${filtered.length} of ${visible.length} bill${visible.length === 1 ? '' : 's'}`;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="9" class="py-8 text-center text-xs sm:text-sm text-slate-400">
+                No sales bills match the current view.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map((bill) => {
+            const branch = normalizeBranch(bill.branch);
+            const itemText = (bill.items || [])
+              .map((it) => `${escapeHtml(it.name)} (${formatINR(it.rate)})`)
+              .join(', ');
+
+            const payLabel =
+              bill.paymentMethod === 'UPI/Cash'
+                ? `UPI/Cash (${formatINR(bill.upiAmount)} / ${formatINR(bill.cashAmount)})`
+                : escapeHtml(bill.paymentMethod);
+
+            const typeBadge =
+              bill.billType === 'Credit'
+                ? 'bg-amber-100 text-amber-900'
+                : 'bg-emerald-100 text-emerald-800';
+
+            const adminActions =
+              state.role === 'admin'
+                ? `
+                  <button
+                    type="button"
+                    data-edit-bill-id="${escapeHtml(bill.id)}"
+                    class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition cursor-pointer"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    data-delete-bill-id="${escapeHtml(bill.id)}"
+                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer"
+                  >
+                    Delete
+                  </button>
+                `
+                : '';
+
+            return `
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-3 pr-3 font-bold text-slate-900 tabular-nums whitespace-nowrap">${escapeHtml(bill.invoiceNo)}</td>
+                <td class="py-3 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(bill.dateStr)}</td>
+                <td class="py-3 px-3 font-semibold text-blue-700 whitespace-nowrap">${escapeHtml(branch)}</td>
+                <td class="py-3 px-3 font-semibold text-slate-900">${escapeHtml(bill.customerName)}</td>
+                <td class="py-3 px-3 text-slate-600 max-w-xs truncate" title="${itemText}">${itemText}</td>
+                <td class="py-3 px-3 whitespace-nowrap">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${typeBadge}">${escapeHtml(bill.billType)}</span>
+                </td>
+                <td class="py-3 px-3 text-slate-700 whitespace-nowrap">${payLabel}</td>
+                <td class="py-3 px-3 text-right font-extrabold text-slate-900 tabular-nums whitespace-nowrap">${formatINR(bill.total)}</td>
+                <td class="py-3 pl-3 text-right whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-print-bill-id="${escapeHtml(bill.id)}"
+                      class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer"
+                    >
+                      Print A5
+                    </button>
+                    ${adminActions}
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      function getVisibleBookings() {
+        if (state.role === 'admin') {
+          return state.bookings;
+        }
+        return state.bookings.filter((b) => normalizeBranch(b.branch) === state.activeBranch);
+      }
+
+      function renderSavedAadhaarTable() {
+        const tbody = document.getElementById('saved-aadhaar-tbody');
+        const titleEl = document.getElementById('saved-aadhaar-title');
+        const subtitleEl = document.getElementById('saved-aadhaar-subtitle');
+        if (!tbody) return;
+
+        titleEl.textContent =
+          state.role === 'admin'
+            ? 'Saved Aadhaar Card Bookings (All Branches)'
+            : `Saved Aadhaar Card Bookings (${state.activeBranch})`;
+
+        const visible = getVisibleBookings();
+        const q = (state.aadhaarSearchQuery || '').trim().toLowerCase();
+
+        const filtered = visible.filter((bk) => {
+          if (!q) return true;
+          return (
+            String(bk.tokenNo || '').toLowerCase().includes(q) ||
+            String(bk.customerName || '').toLowerCase().includes(q) ||
+            String(bk.mobileNumber || '').toLowerCase().includes(q) ||
+            String(bk.altMobileNumber || '').toLowerCase().includes(q) ||
+            String(bk.serviceType || '').toLowerCase().includes(q) ||
+            normalizeBranch(bk.branch).toLowerCase().includes(q)
+          );
+        });
+
+        subtitleEl.textContent = `${filtered.length} of ${visible.length} booking${visible.length === 1 ? '' : 's'}`;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="10" class="py-8 text-center text-xs sm:text-sm text-slate-400">
+                No Aadhaar Card bookings match the current view.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map((bk) => {
+            const branch = normalizeBranch(bk.branch);
+            const contacts = bk.altMobileNumber
+              ? `${escapeHtml(bk.mobileNumber)} / ${escapeHtml(bk.altMobileNumber)}`
+              : escapeHtml(bk.mobileNumber);
+
+            const payText =
+              bk.paymentMode === 'Cash/UPI'
+                ? `Cash/UPI (${formatINR(bk.cashAmount)} / ${formatINR(bk.upiAmount)})`
+                : escapeHtml(bk.paymentMode);
+
+            const adminActions =
+              state.role === 'admin'
+                ? `
+                  <button
+                    type="button"
+                    data-edit-booking-id="${escapeHtml(bk.id)}"
+                    class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition cursor-pointer"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    data-delete-booking-id="${escapeHtml(bk.id)}"
+                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer"
+                  >
+                    Delete
+                  </button>
+                `
+                : '';
+
+            return `
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-3 pr-3 whitespace-nowrap">
+                  <span class="px-2.5 py-1 rounded-md bg-amber-100 text-amber-950 font-extrabold tabular-nums">
+                    ${escapeHtml(bk.tokenNo)}
+                  </span>
+                </td>
+                <td class="py-3 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(bk.dateStr)}</td>
+                <td class="py-3 px-3 font-semibold text-blue-700 whitespace-nowrap">${escapeHtml(branch)}</td>
+                <td class="py-3 px-3">
+                  <div class="font-bold text-slate-900">${escapeHtml(bk.customerName)}</div>
+                  <div class="text-xs text-slate-500">${escapeHtml(bk.serviceType)}</div>
+                </td>
+                <td class="py-3 px-3 text-slate-700 tabular-nums whitespace-nowrap">${contacts}</td>
+                <td class="py-3 px-3 text-slate-700 whitespace-nowrap">${payText}</td>
+                <td class="py-3 px-3 text-right font-bold text-slate-900 tabular-nums whitespace-nowrap">${formatINR(bk.totalAmount)}</td>
+                <td class="py-3 px-3 text-right font-bold text-emerald-700 tabular-nums whitespace-nowrap">${formatINR(bk.advanceAmount)}</td>
+                <td class="py-3 px-3 text-right font-extrabold text-rose-700 tabular-nums whitespace-nowrap">${formatINR(bk.dueAmount)}</td>
+                <td class="py-3 pl-3 text-right whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-print-booking-id="${escapeHtml(bk.id)}"
+                      class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer"
+                    >
+                      Print A5
+                    </button>
+                    ${adminActions}
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      function getVisibleVouchers() {
+        if (state.role === 'admin') {
+          return state.vouchers;
+        }
+        return state.vouchers.filter((v) => normalizeBranch(v.branch) === state.activeBranch);
+      }
+
+      function renderSavedVouchersTable() {
+        const tbody = document.getElementById('saved-vouchers-tbody');
+        const titleEl = document.getElementById('saved-vouchers-title');
+        const subtitleEl = document.getElementById('saved-vouchers-subtitle');
+        if (!tbody) return;
+
+        titleEl.textContent =
+          state.role === 'admin'
+            ? 'Saved Expense Vouchers (All Branches)'
+            : `Saved Expense Vouchers (${state.activeBranch})`;
+
+        const visible = getVisibleVouchers();
+        const q = (state.voucherSearchQuery || '').trim().toLowerCase();
+
+        const filtered = visible.filter((v) => {
+          if (!q) return true;
+          return (
+            String(v.voucherNo || '').toLowerCase().includes(q) ||
+            String(v.remark || '').toLowerCase().includes(q) ||
+            normalizeBranch(v.branch).toLowerCase().includes(q)
+          );
+        });
+
+        subtitleEl.textContent = `${filtered.length} of ${visible.length} voucher${visible.length === 1 ? '' : 's'}`;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="py-8 text-center text-xs sm:text-sm text-slate-400">
+                No vouchers match the current view.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map((voch) => {
+            const branch = normalizeBranch(voch.branch);
+            const adminActions =
+              state.role === 'admin'
+                ? `
+                  <button
+                    type="button"
+                    data-edit-voucher-id="${escapeHtml(voch.id)}"
+                    class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition cursor-pointer"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    data-delete-voucher-id="${escapeHtml(voch.id)}"
+                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer"
+                  >
+                    Delete
+                  </button>
+                `
+                : '';
+
+            return `
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-3 pr-3 whitespace-nowrap">
+                  <span class="px-2.5 py-1 rounded-md bg-rose-100 text-rose-950 font-extrabold tabular-nums">
+                    ${escapeHtml(voch.voucherNo)}
+                  </span>
+                </td>
+                <td class="py-3 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(voch.dateStr)}</td>
+                <td class="py-3 px-3 font-semibold text-blue-700 whitespace-nowrap">${escapeHtml(branch)}</td>
+                <td class="py-3 px-3 text-slate-800 font-medium">${escapeHtml(voch.remark)}</td>
+                <td class="py-3 px-3 text-right font-extrabold text-rose-700 tabular-nums whitespace-nowrap">${formatINR(voch.paidAmount)}</td>
+                <td class="py-3 pl-3 text-right whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-print-voucher-id="${escapeHtml(voch.id)}"
+                      class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer"
+                    >
+                      Print A5
+                    </button>
+                    ${adminActions}
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* LIVE BRANCH REPORT (SALES + AADHAAR BOOKING + ADMIN VOUCHER)        */
+      /* ------------------------------------------------------------------- */
+      function computeBillSplit(bill) {
+        const total = Number(bill.total) || 0;
+        if (bill.paymentMethod === 'UPI') {
+          return { upi: total, cash: 0 };
+        }
+        if (bill.paymentMethod === 'Cash') {
+          return { upi: 0, cash: total };
+        }
+        if (bill.paymentMethod === 'UPI/Cash') {
+          const upi = Number(bill.upiAmount);
+          const cash = Number(bill.cashAmount);
+          if (Number.isFinite(upi) || Number.isFinite(cash)) {
+            return {
+              upi: Number.isFinite(upi) ? upi : 0,
+              cash: Number.isFinite(cash) ? cash : 0
+            };
+          }
+          return { upi: total / 2, cash: total / 2 };
+        }
+        return { upi: 0, cash: 0 };
+      }
+
+      function computeSalesMetrics(billList) {
+        let totalSales = 0;
+        let upiSales = 0;
+        let cashSales = 0;
+        let creditSales = 0;
+
+        billList.forEach((bill) => {
+          const amt = Number(bill.total) || 0;
+          totalSales += amt;
+          const split = computeBillSplit(bill);
+          upiSales += split.upi;
+          cashSales += split.cash;
+          if (bill.billType === 'Credit') {
+            creditSales += amt;
+          }
+        });
+
+        return {
+          count: billList.length,
+          totalSales,
+          upiSales,
+          cashSales,
+          creditSales
+        };
+      }
+
+      function computeBookingAdvanceSplit(bk) {
+        const adv = Number(bk.advanceAmount) || 0;
+        if (bk.paymentMode === 'Cash') {
+          return { cashAdv: adv, upiAdv: 0 };
+        }
+        if (bk.paymentMode === 'UPI') {
+          return { cashAdv: 0, upiAdv: adv };
+        }
+        if (bk.paymentMode === 'Cash/UPI') {
+          const c = Number(bk.cashAmount);
+          const u = Number(bk.upiAmount);
+          if (Number.isFinite(c) || Number.isFinite(u)) {
+            return {
+              cashAdv: Number.isFinite(c) ? c : 0,
+              upiAdv: Number.isFinite(u) ? u : 0
+            };
+          }
+        }
+        return { cashAdv: adv, upiAdv: 0 };
+      }
+
+      function computeBookingMetrics(bookingList) {
+        let count = 0;
+        let totalAmount = 0;
+        let advanceAmount = 0;
+        let dueAmount = 0;
+        let cashAdvance = 0;
+        let upiAdvance = 0;
+
+        bookingList.forEach((bk) => {
+          count += 1;
+          const tot = Number(bk.totalAmount) || 0;
+          const adv = Number(bk.advanceAmount) || 0;
+          const due = Math.max(0, Number((tot - adv).toFixed(2)));
+          totalAmount += tot;
+          advanceAmount += adv;
+          dueAmount += due;
+
+          const split = computeBookingAdvanceSplit(bk);
+          cashAdvance += split.cashAdv;
+          upiAdvance += split.upiAdv;
+        });
+
+        return {
+          count,
+          totalAmount,
+          advanceAmount,
+          dueAmount,
+          cashAdvance,
+          upiAdvance
+        };
+      }
+
+      function computeVoucherMetrics(voucherList) {
+        let count = 0;
+        let totalPaid = 0;
+
+        voucherList.forEach((v) => {
+          count += 1;
+          totalPaid += Number(v.paidAmount) || 0;
+        });
+
+        return {
+          count,
+          totalPaid,
+          avgPaid: count > 0 ? totalPaid / count : 0
+        };
+      }
+
+      function renderLiveBranchReport() {
+        const filterVal =
+          state.role === 'admin'
+            ? state.reportBranch || 'All Branches'
+            : state.activeBranch;
+
+        const targetBills =
+          filterVal === 'All Branches'
+            ? state.bills
+            : state.bills.filter((b) => normalizeBranch(b.branch) === normalizeBranch(filterVal));
+
+        const targetBookings =
+          filterVal === 'All Branches'
+            ? state.bookings
+            : state.bookings.filter((b) => normalizeBranch(b.branch) === normalizeBranch(filterVal));
+
+        const salesM = computeSalesMetrics(targetBills);
+        const bkM = computeBookingMetrics(targetBookings);
+
+        document.getElementById('report-heading').textContent = `Live Branch Report — ${filterVal}`;
+
+        // Sales KPIs
+        document.getElementById('kpi-total-sales').textContent = formatINR(salesM.totalSales);
+        document.getElementById('kpi-bill-count').textContent = `${salesM.count} invoice${salesM.count === 1 ? '' : 's'}`;
+        document.getElementById('kpi-upi-sales').textContent = formatINR(salesM.upiSales);
+        document.getElementById('kpi-cash-sales').textContent = formatINR(salesM.cashSales);
+        document.getElementById('kpi-credit-sales').textContent = formatINR(salesM.creditSales);
+
+        // Aadhaar Booking KPIs
+        document.getElementById('kpi-aadhaar-count').textContent = String(bkM.count);
+        document.getElementById('kpi-aadhaar-total-amt').textContent = `Total Fees: ${formatINR(bkM.totalAmount)}`;
+        document.getElementById('kpi-aadhaar-advance').textContent = formatINR(bkM.advanceAmount);
+        document.getElementById('kpi-aadhaar-adv-split').textContent =
+          `Cash: ${formatINR(bkM.cashAdvance)} | UPI: ${formatINR(bkM.upiAdvance)}`;
+        document.getElementById('kpi-aadhaar-due').textContent = formatINR(bkM.dueAmount);
+        document.getElementById('kpi-aadhaar-value').textContent = formatINR(bkM.totalAmount);
+
+        const branchesToShow =
+          state.role === 'admin'
+            ? BRANCHES
+            : BRANCHES.filter((b) => b.name === state.activeBranch);
+
+        // Sales Branch Breakdown
+        document.getElementById('branch-breakdown-tbody').innerHTML = branchesToShow
+          .map((br) => {
+            const brBills = state.bills.filter((b) => normalizeBranch(b.branch) === br.name);
+            const m = computeSalesMetrics(brBills);
+            return `
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-3 pr-3 font-bold text-slate-900">${escapeHtml(br.name)}</td>
+                <td class="py-3 px-3 text-slate-500 font-semibold tabular-nums">${escapeHtml(br.code)}</td>
+                <td class="py-3 px-3 text-right font-semibold text-slate-700 tabular-nums">${m.count}</td>
+                <td class="py-3 px-3 text-right font-bold text-blue-700 tabular-nums">${formatINR(m.upiSales)}</td>
+                <td class="py-3 px-3 text-right font-bold text-emerald-700 tabular-nums">${formatINR(m.cashSales)}</td>
+                <td class="py-3 px-3 text-right font-bold text-amber-700 tabular-nums">${formatINR(m.creditSales)}</td>
+                <td class="py-3 pl-3 text-right font-extrabold text-slate-900 tabular-nums">${formatINR(m.totalSales)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        // Aadhaar Branch Breakdown
+        document.getElementById('aadhaar-breakdown-tbody').innerHTML = branchesToShow
+          .map((br) => {
+            const brBookings = state.bookings.filter((b) => normalizeBranch(b.branch) === br.name);
+            const m = computeBookingMetrics(brBookings);
+            return `
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-3 pr-3 font-bold text-slate-900">${escapeHtml(br.name)}</td>
+                <td class="py-3 px-3 text-slate-500 font-semibold tabular-nums">${escapeHtml(br.code)}</td>
+                <td class="py-3 px-3 text-right font-extrabold text-slate-900 tabular-nums">${m.count}</td>
+                <td class="py-3 px-3 text-right font-bold text-slate-900 tabular-nums">${formatINR(m.totalAmount)}</td>
+                <td class="py-3 px-3 text-right font-bold text-emerald-700 tabular-nums">${formatINR(m.advanceAmount)}</td>
+                <td class="py-3 px-3 text-right font-extrabold text-rose-700 tabular-nums">${formatINR(m.dueAmount)}</td>
+                <td class="py-3 pl-3 text-right text-slate-700 tabular-nums whitespace-nowrap">
+                  ${formatINR(m.cashAdvance)} / ${formatINR(m.upiAdvance)}
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        // Admin Live Voucher / Expense Report
+        const adminVoucherSection = document.getElementById('admin-voucher-report-section');
+        if (state.role === 'admin') {
+          adminVoucherSection.classList.remove('hidden');
+
+          const targetVouchers =
+            filterVal === 'All Branches'
+              ? state.vouchers
+              : state.vouchers.filter((v) => normalizeBranch(v.branch) === normalizeBranch(filterVal));
+
+          const vm = computeVoucherMetrics(targetVouchers);
+          document.getElementById('kpi-voucher-count').textContent = String(vm.count);
+          document.getElementById('kpi-voucher-paid').textContent = formatINR(vm.totalPaid);
+          document.getElementById('kpi-voucher-avg').textContent = formatINR(vm.avgPaid);
+
+          document.getElementById('voucher-breakdown-tbody').innerHTML = BRANCHES
+            .map((br) => {
+              const brVouchers = state.vouchers.filter((v) => normalizeBranch(v.branch) === br.name);
+              const m = computeVoucherMetrics(brVouchers);
+              const nextV = getNextVoucherNoForBranch(br.name);
+              return `
+                <tr class="hover:bg-slate-50/80">
+                  <td class="py-3 pr-3 font-bold text-slate-900">${escapeHtml(br.name)}</td>
+                  <td class="py-3 px-3 text-slate-500 font-semibold tabular-nums">${escapeHtml(br.code)}</td>
+                  <td class="py-3 px-3 font-bold text-rose-800 tabular-nums">${escapeHtml(nextV)}</td>
+                  <td class="py-3 px-3 text-right font-bold text-slate-800 tabular-nums">${m.count}</td>
+                  <td class="py-3 pl-3 text-right font-extrabold text-rose-700 tabular-nums">${formatINR(m.totalPaid)}</td>
+                </tr>
+              `;
+            })
+            .join('');
+        } else {
+          adminVoucherSection.classList.add('hidden');
+        }
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* A5 LANDSCAPE PRINTING (INVOICE, AADHAAR SLIP & VOUCHER)            */
+      /* ------------------------------------------------------------------- */
+      function printBillA5Landscape(bill) {
+        if (!bill) return;
+        const sheet = document.getElementById('print-sheet');
+        if (!sheet) return;
+
+        const branch = normalizeBranch(bill.branch);
+        const branchCode = getBranchCode(branch);
+        const rowsHtml = (bill.items || [])
+          .map(
+            (it, idx) => `
+              <tr>
+                <td style="padding: 5px 8px; border-bottom: 1px solid #e2e8f0; width: 42px; text-align: center;">${idx + 1}</td>
+                <td style="padding: 5px 8px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(it.name)}</td>
+                <td style="padding: 5px 8px; border-bottom: 1px solid #e2e8f0; text-align: right; font-weight: 600;">${formatINR(it.rate)}</td>
+              </tr>
+            `
+          )
+          .join('');
+
+        const paymentText =
+          bill.paymentMethod === 'UPI/Cash'
+            ? `UPI/Cash (UPI: ${formatINR(bill.upiAmount)}, Cash: ${formatINR(bill.cashAmount)})`
+            : escapeHtml(bill.paymentMethod);
+
+        sheet.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px;">
+            <div>
+              <div style="font-size: 17px; font-weight: 800; letter-spacing: -0.02em;">${escapeHtml(PORTAL_META.portalName)}</div>
+              <div style="font-size: 11px; color: #334155; margin-top: 2px;">
+                ${escapeHtml(PORTAL_META.since)} &bull; ${escapeHtml(PORTAL_META.proprietors)} &bull; ${escapeHtml(PORTAL_META.mobile)}
+              </div>
+              <div style="font-size: 11px; font-weight: 700; color: #1d4ed8; margin-top: 2px;">
+                Branch: ${escapeHtml(branch)} (${escapeHtml(branchCode)})
+              </div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;">Sales Invoice</div>
+              <div style="font-size: 14px; font-weight: 800; margin-top: 2px;">${escapeHtml(bill.invoiceNo)}</div>
+              <div style="font-size: 11px; color: #475569; margin-top: 2px;">Date: ${escapeHtml(bill.dateStr)}</div>
+              <div style="font-size: 11px; font-weight: 700; margin-top: 2px;">Bill Type: ${escapeHtml(bill.billType)}</div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; gap: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; font-size: 12px; margin-bottom: 10px;">
+            <div><strong>Customer:</strong> ${escapeHtml(bill.customerName)}</div>
+            <div><strong>Payment Mode:</strong> ${paymentText}</div>
+          </div>
+
+          <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 10px;">
+            <thead>
+              <tr style="background: #f1f5f9; border-top: 1px solid #94a3b8; border-bottom: 1px solid #94a3b8;">
+                <th style="padding: 5px 8px; text-align: center; width: 42px;">#</th>
+                <th style="padding: 5px 8px; text-align: left;">Item Description</th>
+                <th style="padding: 5px 8px; text-align: right; width: 120px;">Rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #0f172a; padding-top: 8px;">
+            <div style="font-size: 11px; color: #475569;">Thank you for visiting ${escapeHtml(PORTAL_META.portalName)}.</div>
+            <div style="font-size: 15px; font-weight: 800;">Grand Total: ${formatINR(bill.total)}</div>
+          </div>
+        `;
+
+        window.print();
+      }
+
+      function printBookingA5Landscape(bk) {
+        if (!bk) return;
+        const sheet = document.getElementById('print-sheet');
+        if (!sheet) return;
+
+        const branch = normalizeBranch(bk.branch);
+        const branchCode = getBranchCode(branch);
+        const dueAmount = Math.max(0, Number(((Number(bk.totalAmount) || 0) - (Number(bk.advanceAmount) || 0)).toFixed(2)));
+        const paymentDetail =
+          bk.paymentMode === 'Cash/UPI'
+            ? `Cash/UPI (Cash: ${formatINR(bk.cashAmount)}, UPI: ${formatINR(bk.upiAmount)})`
+            : escapeHtml(bk.paymentMode);
+
+        sheet.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px;">
+            <div>
+              <div style="font-size: 17px; font-weight: 800; letter-spacing: -0.02em;">${escapeHtml(PORTAL_META.portalName)}</div>
+              <div style="font-size: 11px; color: #334155; margin-top: 2px;">
+                ${escapeHtml(PORTAL_META.since)} &bull; ${escapeHtml(PORTAL_META.proprietors)} &bull; ${escapeHtml(PORTAL_META.mobile)}
+              </div>
+              <div style="font-size: 11px; font-weight: 700; color: #1d4ed8; margin-top: 2px;">
+                Branch: ${escapeHtml(branch)} (${escapeHtml(branchCode)})
+              </div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;">Aadhaar Card Booking Slip</div>
+              <div style="font-size: 16px; font-weight: 800; margin-top: 2px;">Token No: ${escapeHtml(bk.tokenNo)}</div>
+              <div style="font-size: 11px; color: #475569; margin-top: 2px;">Date: ${escapeHtml(bk.dateStr)}</div>
+            </div>
+          </div>
+
+          <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 10px;">
+            <tbody>
+              <tr>
+                <td style="padding: 6px 8px; border: 1px solid #cbd5e1; background: #f8fafc; width: 22%;"><strong>Customer Name</strong></td>
+                <td style="padding: 6px 8px; border: 1px solid #cbd5e1; width: 28%;">${escapeHtml(bk.customerName)}</td>
+                <td style="padding: 6px 8px; border: 1px solid #cbd5e1; background: #f8fafc; width: 22%;"><strong>Service Type</strong></td>
+                <td style="padding: 6px 8px; border: 1px solid #cbd5e1; width: 28%;">${escapeHtml(bk.serviceType)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 6px 8px; border: 1px solid #cbd5e1; background: #f8fafc;"><strong>Mobile Number</strong></td>
+                <td style="padding: 6px 8px; border: 1px solid #cbd5e1;">${escapeHtml(bk.mobileNumber)}</td>
+                <td style="padding: 6px 8px; border: 1px solid #cbd5e1; background: #f8fafc;"><strong>Alternative No.</strong></td>
+                <td style="padding: 6px 8px; border: 1px solid #cbd5e1;">${escapeHtml(bk.altMobileNumber || '-')}</td>
+              </tr>
+              <tr>
+                <td style="padding: 6px 8px; border: 1px solid #cbd5e1; background: #f8fafc;"><strong>Total Amount</strong></td>
+                <td style="padding: 6px 8px; border: 1px solid #cbd5e1; font-weight: 700;">${formatINR(bk.totalAmount)}</td>
+                <td style="padding: 6px 8px; border: 1px solid #cbd5e1; background: #f8fafc;"><strong>Payment Mode</strong></td>
+                <td style="padding: 6px 8px; border: 1px solid #cbd5e1; font-weight: 700;">${paymentDetail}</td>
+              </tr>
+              <tr>
+                <td style="padding: 6px 8px; border: 1px solid #cbd5e1; background: #f8fafc;"><strong>Advance Amount</strong></td>
+                <td style="padding: 6px 8px; border: 1px solid #cbd5e1; font-weight: 700; color: #047857;">${formatINR(bk.advanceAmount)}</td>
+                <td style="padding: 6px 8px; border: 1px solid #cbd5e1; background: #f8fafc;"><strong>Due / Remaining</strong></td>
+                <td style="padding: 6px 8px; border: 1px solid #cbd5e1; font-weight: 800; color: #b91c1c;">${formatINR(dueAmount)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #0f172a; padding-top: 8px; font-size: 11px;">
+            <div style="color: #475569;">Please retain Token No. <strong>${escapeHtml(bk.tokenNo)}</strong> for your appointment at ${escapeHtml(branch)}.</div>
+            <div style="font-weight: 700;">Authorized Signatory</div>
+          </div>
+        `;
+
+        window.print();
+      }
+
+      function printVoucherA5Landscape(voch) {
+        if (!voch) return;
+        const sheet = document.getElementById('print-sheet');
+        if (!sheet) return;
+
+        const branch = normalizeBranch(voch.branch);
+        const branchCode = getBranchCode(branch);
+
+        sheet.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 12px;">
+            <div>
+              <div style="font-size: 17px; font-weight: 800; letter-spacing: -0.02em;">${escapeHtml(PORTAL_META.portalName)}</div>
+              <div style="font-size: 11px; color: #334155; margin-top: 2px;">
+                ${escapeHtml(PORTAL_META.since)} &bull; ${escapeHtml(PORTAL_META.proprietors)} &bull; ${escapeHtml(PORTAL_META.mobile)}
+              </div>
+              <div style="font-size: 11px; font-weight: 700; color: #1d4ed8; margin-top: 2px;">
+                Branch: ${escapeHtml(branch)} (${escapeHtml(branchCode)})
+              </div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;">Expense Voucher</div>
+              <div style="font-size: 16px; font-weight: 800; margin-top: 2px;">Voucher No: ${escapeHtml(voch.voucherNo)}</div>
+              <div style="font-size: 11px; color: #475569; margin-top: 2px;">Date: ${escapeHtml(voch.dateStr)}</div>
+            </div>
+          </div>
+
+          <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 14px;">
+            <tbody>
+              <tr>
+                <td style="padding: 7px 10px; border: 1px solid #cbd5e1; background: #f8fafc; width: 24%;"><strong>Voucher No</strong></td>
+                <td style="padding: 7px 10px; border: 1px solid #cbd5e1; font-weight: 800; width: 26%;">${escapeHtml(voch.voucherNo)}</td>
+                <td style="padding: 7px 10px; border: 1px solid #cbd5e1; background: #f8fafc; width: 22%;"><strong>Branch</strong></td>
+                <td style="padding: 7px 10px; border: 1px solid #cbd5e1; font-weight: 700; width: 28%;">${escapeHtml(branch)} (${escapeHtml(branchCode)})</td>
+              </tr>
+              <tr>
+                <td style="padding: 7px 10px; border: 1px solid #cbd5e1; background: #f8fafc;"><strong>Remark</strong></td>
+                <td colspan="3" style="padding: 7px 10px; border: 1px solid #cbd5e1;">${escapeHtml(voch.remark)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 10px; border: 1px solid #cbd5e1; background: #f8fafc;"><strong>Paid Amount</strong></td>
+                <td colspan="3" style="padding: 8px 10px; border: 1px solid #cbd5e1; font-size: 15px; font-weight: 800; color: #b91c1c;">${formatINR(voch.paidAmount)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; border-top: 2px solid #0f172a; padding-top: 10px; font-size: 11px;">
+            <div style="color: #475569;">Recorded for ${escapeHtml(PORTAL_META.portalName)} &bull; ${escapeHtml(branch)}.</div>
+            <div style="text-align: right;">
+              <div style="font-weight: 700;">Receiver / Authorized Signatory</div>
+            </div>
+          </div>
+        `;
+
+        window.print();
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* RENDER COORDINATOR & EVENT BINDINGS                                 */
+      /* ------------------------------------------------------------------- */
+      function renderAllViews() {
+        syncBillSummary();
+        syncAadhaarFormSummary();
+        syncVoucherFormSummary();
+        renderSavedBillsTable();
+        renderSavedAadhaarTable();
+        renderSavedVouchersTable();
+        renderLiveBranchReport();
+      }
+
+      function bindEvents() {
+        // Login mode tabs
+        document.getElementById('tab-branch-login')?.addEventListener('click', () => setLoginMode('branch'));
+        document.getElementById('tab-admin-login')?.addEventListener('click', () => setLoginMode('admin'));
+
+        // Branch login events
+        document.getElementById('prefill-branch-pwd-btn')?.addEventListener('click', () => {
+          document.getElementById('branch-password-input').value = CREDENTIALS.branchPassword;
+          showBanner('branch-login-banner', '', false);
+        });
+        document.getElementById('branch-login-form')?.addEventListener('submit', handleBranchLogin);
+
+        // Admin login events
+        document.getElementById('send-admin-otp-btn')?.addEventListener('click', handleSendAdminOtp);
+        document.getElementById('fill-admin-otp-btn')?.addEventListener('click', () => {
+          if (state.generatedOtp) {
+            document.getElementById('admin-otp-input').value = state.generatedOtp;
+          }
+        });
+        document.getElementById('admin-login-form')?.addEventListener('submit', handleAdminLogin);
+
+        // Workspace header & tab navigation
+        document.getElementById('logout-btn')?.addEventListener('click', handleLogout);
+        document.getElementById('nav-tab-sales-book')?.addEventListener('click', () => switchWorkspaceTab('sales-book'));
+        document.getElementById('nav-tab-aadhaar-booking')?.addEventListener('click', () => switchWorkspaceTab('aadhaar-booking'));
+        document.getElementById('nav-tab-voucher-expense')?.addEventListener('click', () => switchWorkspaceTab('voucher-expense'));
+        document.getElementById('nav-tab-live-report')?.addEventListener('click', () => switchWorkspaceTab('live-report'));
+
+        // Sales Book item rows add / remove / input
+        document.getElementById('add-item-row-btn')?.addEventListener('click', () => {
+          state.items.push({ id: state.nextItemRowId++, name: '', rate: '' });
+          renderItemRows();
+          syncBillSummary();
+        });
+
+        document.getElementById('line-items-container')?.addEventListener('input', (e) => {
+          const rowId = Number(e.target.dataset.rowId);
+          const field = e.target.dataset.field;
+          const row = state.items.find((r) => r.id === rowId);
+          if (!row || !field) return;
+          row[field] = e.target.value;
+          syncBillSummary();
+        });
+
+        document.getElementById('line-items-container')?.addEventListener('click', (e) => {
+          const removeBtn = e.target.closest('[data-remove-row]');
+          if (!removeBtn || state.items.length <= 1) return;
+          const rowId = Number(removeBtn.dataset.removeRow);
+          state.items = state.items.filter((r) => r.id !== rowId);
+          renderItemRows();
+          syncBillSummary();
+        });
+
+        // Sales Book form inputs & actions
+        document.getElementById('bill-branch-select')?.addEventListener('change', syncBillSummary);
+        document.getElementById('bill-type-select')?.addEventListener('change', syncBillSummary);
+        document.getElementById('payment-mode-select')?.addEventListener('change', syncBillSummary);
+        document.getElementById('clear-bill-form-btn')?.addEventListener('click', () => resetBillForm(true));
+        document.getElementById('cancel-edit-btn')?.addEventListener('click', () => resetBillForm(true));
+        document.getElementById('sales-bill-form')?.addEventListener('submit', handleSaveOrUpdateBill);
+
+        // Saved bills search & row buttons
+        document.getElementById('bill-search-input')?.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value || '';
+          renderSavedBillsTable();
+        });
+
+        document.getElementById('saved-bills-tbody')?.addEventListener('click', (e) => {
+          const printBtn = e.target.closest('[data-print-bill-id]');
+          if (printBtn) {
+            const bill = state.bills.find((b) => b.id === printBtn.dataset.printBillId);
+            if (bill) printBillA5Landscape(bill);
+            return;
+          }
+
+          const editBtn = e.target.closest('[data-edit-bill-id]');
+          if (editBtn) {
+            startEditingBill(editBtn.dataset.editBillId);
+            return;
+          }
+
+          const deleteBtn = e.target.closest('[data-delete-bill-id]');
+          if (deleteBtn) {
+            openDeleteModal('bill', deleteBtn.dataset.deleteBillId);
+          }
+        });
+
+        // Aadhaar Booking form inputs & actions
+        ['aadhaar-branch-select', 'aadhaar-service-type', 'aadhaar-payment-mode'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('change', syncAadhaarFormSummary);
+        });
+        ['aadhaar-total-amount', 'aadhaar-advance-amount'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('input', syncAadhaarFormSummary);
+        });
+        document.getElementById('clear-aadhaar-form-btn')?.addEventListener('click', () => resetAadhaarForm(true));
+        document.getElementById('cancel-aadhaar-edit-btn')?.addEventListener('click', () => resetAadhaarForm(true));
+        document.getElementById('aadhaar-booking-form')?.addEventListener('submit', handleSaveOrUpdateBooking);
+
+        // Saved Aadhaar bookings search & row buttons
+        document.getElementById('aadhaar-search-input')?.addEventListener('input', (e) => {
+          state.aadhaarSearchQuery = e.target.value || '';
+          renderSavedAadhaarTable();
+        });
+
+        document.getElementById('saved-aadhaar-tbody')?.addEventListener('click', (e) => {
+          const printBtn = e.target.closest('[data-print-booking-id]');
+          if (printBtn) {
+            const bk = state.bookings.find((b) => b.id === printBtn.dataset.printBookingId);
+            if (bk) printBookingA5Landscape(bk);
+            return;
+          }
+
+          const editBtn = e.target.closest('[data-edit-booking-id]');
+          if (editBtn) {
+            startEditingBooking(editBtn.dataset.editBookingId);
+            return;
+          }
+
+          const deleteBtn = e.target.closest('[data-delete-booking-id]');
+          if (deleteBtn) {
+            openDeleteModal('booking', deleteBtn.dataset.deleteBookingId);
+          }
+        });
+
+        // Voucher / Expense form inputs & actions
+        document.getElementById('voucher-branch-select')?.addEventListener('change', syncVoucherFormSummary);
+        ['voucher-paid-input', 'voucher-remark-input'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('input', syncVoucherFormSummary);
+        });
+        document.getElementById('clear-voucher-form-btn')?.addEventListener('click', () => resetVoucherForm(true));
+        document.getElementById('cancel-voucher-edit-btn')?.addEventListener('click', () => resetVoucherForm(true));
+        document.getElementById('voucher-expense-form')?.addEventListener('submit', handleSaveOrUpdateVoucher);
+
+        // Saved vouchers search & row buttons
+        document.getElementById('voucher-search-input')?.addEventListener('input', (e) => {
+          state.voucherSearchQuery = e.target.value || '';
+          renderSavedVouchersTable();
+        });
+
+        document.getElementById('saved-vouchers-tbody')?.addEventListener('click', (e) => {
+          const printBtn = e.target.closest('[data-print-voucher-id]');
+          if (printBtn) {
+            const voch = state.vouchers.find((v) => v.id === printBtn.dataset.printVoucherId);
+            if (voch) printVoucherA5Landscape(voch);
+            return;
+          }
+
+          const editBtn = e.target.closest('[data-edit-voucher-id]');
+          if (editBtn) {
+            startEditingVoucher(editBtn.dataset.editVoucherId);
+            return;
+          }
+
+          const deleteBtn = e.target.closest('[data-delete-voucher-id]');
+          if (deleteBtn) {
+            openDeleteModal('voucher', deleteBtn.dataset.deleteVoucherId);
+          }
+        });
+
+        // Delete confirmation modal
+        document.getElementById('cancel-delete-btn')?.addEventListener('click', closeDeleteModal);
+        document.getElementById('confirm-delete-btn')?.addEventListener('click', confirmDelete);
+
+        // Live branch report filter
+        document.getElementById('report-branch-filter')?.addEventListener('change', (e) => {
+          state.reportBranch = e.target.value || 'All Branches';
+          renderLiveBranchReport();
+        });
+
+        // Cross-tab synchronization via localStorage events
+        window.addEventListener('storage', (e) => {
+          if (
+            e.key === STORAGE_KEYS.bills ||
+            e.key === STORAGE_KEYS.nextSeq ||
+            e.key === STORAGE_KEYS.bookings ||
+            e.key === STORAGE_KEYS.tokenSeq ||
+            e.key === STORAGE_KEYS.vouchers ||
+            e.key === STORAGE_KEYS.voucherSeq ||
+            e.key === null
+          ) {
+            loadBillsFromStorage();
+            loadBookingsFromStorage();
+            loadVouchersFromStorage();
+            renderAllViews();
+          }
+        });
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* INITIALIZATION                                                      */
+      /* ------------------------------------------------------------------- */
+      document.addEventListener('DOMContentLoaded', () => {
+        loadBillsFromStorage();
+        loadBookingsFromStorage();
+        loadVouchersFromStorage();
+        bindEvents();
+        setLoginMode('branch');
+        renderItemRows();
+        renderAllViews();
+        updateLiveClock();
+        setInterval(updateLiveClock, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>
